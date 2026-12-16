@@ -1,0 +1,144 @@
+{
+ "stations": [
+  {
+   "key": "ha-noi",
+   "name": "Hà Nội",
+   "region": "Bắc",
+   "lat": 20.967,
+   "lon": 105.767,
+   "noaa_name": "HA DONG",
+   "gauge_first": "2012-09-04",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "hai-phong",
+   "name": "Hải Phòng",
+   "region": "Bắc",
+   "lat": 20.8,
+   "lon": 106.633,
+   "noaa_name": "PHU LIEN",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "lang-son",
+   "name": "Lạng Sơn",
+   "region": "Bắc",
+   "lat": 21.833,
+   "lon": 106.767,
+   "noaa_name": "LANG SON",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "cao-bang",
+   "name": "Cao Bằng",
+   "region": "Bắc",
+   "lat": 22.667,
+   "lon": 106.25,
+   "noaa_name": "CAO BANG",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "son-la",
+   "name": "Sơn La",
+   "region": "Bắc",
+   "lat": 21.333,
+   "lon": 103.9,
+   "noaa_name": "SON LA",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "thanh-hoa",
+   "name": "Thanh Hóa",
+   "region": "Trung",
+   "lat": 19.75,
+   "lon": 105.783,
+   "noaa_name": "THANH HOA",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "vinh",
+   "name": "Vinh",
+   "region": "Trung",
+   "lat": 18.737,
+   "lon": 105.671,
+   "noaa_name": "VINH",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2025-08-24"
+  },
+  {
+   "key": "dong-hoi",
+   "name": "Đồng Hới",
+   "region": "Trung",
+   "lat": 17.483,
+   "lon": 106.6,
+   "noaa_name": "DONG HOI",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "da-nang",
+   "name": "Đà Nẵng",
+   "region": "Trung",
+   "lat": 16.044,
+   "lon": 108.199,
+   "noaa_name": "DANANG INTL",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2025-08-24"
+  },
+  {
+   "key": "quy-nhon",
+   "name": "Quy Nhơn",
+   "region": "Trung",
+   "lat": 13.7667,
+   "lon": 109.2167,
+   "noaa_name": "QUI NHON",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2025-08-24"
+  },
+  {
+   "key": "nha-trang",
+   "name": "Nha Trang",
+   "region": "Trung",
+   "lat": 12.2333,
+   "lon": 109.2,
+   "noaa_name": "NHA TRANG",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2025-08-24"
+  },
+  {
+   "key": "phan-thiet",
+   "name": "Phan Thiết",
+   "region": "Nam",
+   "lat": 10.933,
+   "lon": 108.1,
+   "noaa_name": "PHAN THIET",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  },
+  {
+   "key": "phu-quoc",
+   "name": "Phú Quốc",
+   "region": "Nam",
+   "lat": 10.217,
+   "lon": 103.967,
+   "noaa_name": "PHU QUOC",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2025-08-24"
+  },
+  {
+   "key": "ca-mau",
+   "name": "Cà Mau",
+   "region": "Nam",
+   "lat": 9.183,
+   "lon": 105.15,
+   "noaa_name": "CA MAU",
+   "gauge_first": "2010-01-01",
+   "gauge_last": "2024-12-31"
+  }
+ ]
+}

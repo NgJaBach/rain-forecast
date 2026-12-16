@@ -1,0 +1,83 @@
+{
+ "1|1.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.06,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ },
+ "1|10.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.06,
+   "random_state": 0
+  },
+  "calibrator": "none"
+ },
+ "1|25.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.03,
+   "random_state": 0
+  },
+  "calibrator": "none"
+ },
+ "2|1.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.03,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ },
+ "2|10.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 5,
+   "learning_rate": 0.06,
+   "random_state": 0
+  },
+  "calibrator": "none"
+ },
+ "2|25.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 5,
+   "learning_rate": 0.06,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ },
+ "3|1.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.06,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ },
+ "3|10.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.03,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ },
+ "3|25.0": {
+  "kind": "gbm",
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.03,
+   "random_state": 0
+  },
+  "calibrator": "platt"
+ }
+}

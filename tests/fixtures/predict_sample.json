@@ -1,0 +1,186 @@
+{
+  "station": "ha-noi",
+  "station_name": "Hà Nội",
+  "base_day": "2026-10-13",
+  "source": "live",
+  "fetched_at": "2026-10-14T18:07:17.871838+07:00",
+  "features": {
+    "t_mean": 27.5,
+    "rh": 75.0,
+    "p": 1014.7,
+    "cloud": 15.0,
+    "w_mean": 4.6,
+    "w_max": 8.5,
+    "rain_mm": 0.0
+  },
+  "outlook": [
+    {
+      "horizon": 1,
+      "date": "2026-10-14",
+      "p_rain": 0.0824,
+      "p_moderate": 0.0502,
+      "p_heavy": 0.0167,
+      "climatology": 0.3048,
+      "verdict": "it_kha_nang",
+      "nwp_mm": 0.3,
+      "explain": [
+        {
+          "feature": "cloud",
+          "label": "Mây che phủ",
+          "value": 15.0,
+          "contribution": -1.7558
+        },
+        {
+          "feature": "cloud_l1",
+          "label": "Mây hôm qua",
+          "value": 18.0,
+          "contribution": 0.7222
+        },
+        {
+          "feature": "rh",
+          "label": "Độ ẩm",
+          "value": 75.0,
+          "contribution": -0.3528
+        },
+        {
+          "feature": "rain_mm",
+          "label": "Mưa hôm nay",
+          "value": 0.0,
+          "contribution": -0.2408
+        },
+        {
+          "feature": "cloud_l2",
+          "label": "Mây hôm kia",
+          "value": 15.0,
+          "contribution": -0.2388
+        },
+        {
+          "feature": "w_max",
+          "label": "Gió mạnh nhất",
+          "value": 8.5,
+          "contribution": -0.1472
+        },
+        {
+          "feature": "bias",
+          "label": "Mức nền",
+          "value": 1.0,
+          "contribution": -0.652
+        }
+      ]
+    },
+    {
+      "horizon": 2,
+      "date": "2026-10-15",
+      "p_rain": 0.1966,
+      "p_moderate": 0.1054,
+      "p_heavy": 0.0528,
+      "climatology": 0.3204,
+      "verdict": "it_kha_nang",
+      "nwp_mm": 0.0,
+      "explain": [
+        {
+          "feature": "cloud",
+          "label": "Mây che phủ",
+          "value": 15.0,
+          "contribution": -0.6695
+        },
+        {
+          "feature": "p_l2",
+          "label": "Khí áp hôm kia",
+          "value": 1013.9,
+          "contribution": -0.507
+        },
+        {
+          "feature": "rh",
+          "label": "Độ ẩm",
+          "value": 75.0,
+          "contribution": -0.175
+        },
+        {
+          "feature": "p_l1",
+          "label": "Khí áp hôm qua",
+          "value": 1013.9,
+          "contribution": 0.1391
+        },
+        {
+          "feature": "t_mean",
+          "label": "Nhiệt độ trung bình",
+          "value": 27.5,
+          "contribution": 0.1331
+        },
+        {
+          "feature": "t_mean_l2",
+          "label": "Nhiệt độ hôm kia",
+          "value": 26.8,
+          "contribution": -0.1315
+        },
+        {
+          "feature": "bias",
+          "label": "Mức nền",
+          "value": 1.0,
+          "contribution": -0.6003
+        }
+      ]
+    },
+    {
+      "horizon": 3,
+      "date": "2026-10-16",
+      "p_rain": 0.2508,
+      "p_moderate": 0.1465,
+      "p_heavy": 0.0905,
+      "climatology": 0.3039,
+      "verdict": "it_kha_nang",
+      "nwp_mm": 0.1,
+      "explain": [
+        {
+          "feature": "cloud",
+          "label": "Mây che phủ",
+          "value": 15.0,
+          "contribution": -0.4303
+        },
+        {
+          "feature": "cloud_l2",
+          "label": "Mây hôm kia",
+          "value": 15.0,
+          "contribution": -0.3709
+        },
+        {
+          "feature": "cloud_l1",
+          "label": "Mây hôm qua",
+          "value": 18.0,
+          "contribution": 0.3483
+        },
+        {
+          "feature": "t_mean_l1",
+          "label": "Nhiệt độ hôm qua",
+          "value": 26.9,
+          "contribution": -0.2248
+        },
+        {
+          "feature": "t_mean",
+          "label": "Nhiệt độ trung bình",
+          "value": 27.5,
+          "contribution": 0.2168
+        },
+        {
+          "feature": "p_l1",
+          "label": "Khí áp hôm qua",
+          "value": 1013.9,
+          "contribution": -0.1529
+        },
+        {
+          "feature": "bias",
+          "label": "Mức nền",
+          "value": 1.0,
+          "contribution": -0.5853
+        }
+      ]
+    }
+  ],
+  "observed": null,
+  "warnings": [
+    "Bản mẫu cho kiểm thử giao diện: xác suất tính bằng một hồi quy logistic dựng tạm cho riêng trạm Hà Nội, không phải gói mô hình của dự án."
+  ],
+  "latency_ms": 7.77,
+  "in_sample": false
+}

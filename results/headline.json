@@ -1,0 +1,138 @@
+{
+ "nguon": "results/summary.json do raincast/evaluate.py sinh; đo trên các ngày từ 2022-01-01, số đo mưa tại trạm làm nhãn",
+ "khoa_chinh": "1|1.0",
+ "test_rows": 14036,
+ "ty_le_mua_test": 0.33620689655172414,
+ "khi_hau": {
+  "auroc": 0.7225609465552092,
+  "brier": 0.1933535275926666,
+  "ece": 0.021920618681903366
+ },
+ "mo_hinh": {
+  "climatology": {
+   "auroc": 0.6375962675395774,
+   "brier": 0.21255275220773862,
+   "brier_skill": -0.09929596244821859,
+   "ece": 0.029452056392693236
+  },
+  "persistence": {
+   "auroc": 0.7044374358423945,
+   "brier": 0.1894358586150315,
+   "brier_skill": 0.020261688661240007,
+   "ece": 0.01467329312713187
+  },
+  "markov": {
+   "auroc": 0.7390397890705247,
+   "brier": 0.18919058033343508,
+   "brier_skill": 0.02153023692436329,
+   "ece": 0.038949568151723804
+  },
+  "lr": {
+   "auroc": 0.7834899203658168,
+   "brier": 0.17285507310440038,
+   "brier_skill": 0.1060154150973126,
+   "ece": 0.010086640724933971
+  },
+  "gbm": {
+   "auroc": 0.8103718106450161,
+   "brier": 0.1639009528867728,
+   "brier_skill": 0.15232499283871792,
+   "ece": 0.010928014132371119
+  },
+  "mlp": {
+   "auroc": 0.8000504606610747,
+   "brier": 0.16756945632251352,
+   "brier_skill": 0.13335195685941548,
+   "ece": 0.0078164433371108
+  }
+ },
+ "mo_hinh_chon": {
+  "1|1.0": "gbm",
+  "1|10.0": "gbm",
+  "1|25.0": "gbm",
+  "2|1.0": "gbm",
+  "2|10.0": "gbm",
+  "2|25.0": "gbm",
+  "3|1.0": "gbm",
+  "3|10.0": "gbm",
+  "3|25.0": "gbm"
+ },
+ "theo_horizon": [
+  {
+   "horizon": 1,
+   "kind": "gbm",
+   "auroc": 0.8103718106450161,
+   "brier_skill": 0.15232499283871792,
+   "brier_skill_ci": [
+    0.13181707122672523,
+    0.17227349241416848
+   ]
+  },
+  {
+   "horizon": 2,
+   "kind": "gbm",
+   "auroc": 0.7416913472771661,
+   "brier_skill": 0.03061786340496786,
+   "brier_skill_ci": [
+    0.01469848791995348,
+    0.047758974550702264
+   ]
+  },
+  {
+   "horizon": 3,
+   "kind": "gbm",
+   "auroc": 0.7209272870152504,
+   "brier_skill": 0.0007229300692662699,
+   "brier_skill_ci": [
+    -0.012819705964506701,
+    0.013528490318053157
+   ]
+  }
+ ],
+ "so_voi_du_bao_so_tri": {
+  "so_dong": 3654,
+  "tu_ngay": "2024-03-01",
+  "den_ngay": "2024-12-31",
+  "auroc_mo_hinh": 0.8287219765314819,
+  "auroc_du_bao_so_tri": 0.815419923295986,
+  "hieu_auroc": 0.013302053235495936,
+  "hieu_auroc_ci": [
+   -0.005477492811090958,
+   0.03382265009044273
+  ],
+  "luu_y": "cửa sổ ngắn, dự báo số trị không được học hay hiệu chỉnh; khoảng tin cậy chứa 0 nghĩa là chưa kết luận hơn kém"
+ },
+ "gop_hay_tung_tram": {
+  "gop": {
+   "auroc": 0.7834899203658168,
+   "brier": 0.17285507310440038,
+   "brier_skill": 0.1060154150973126
+  },
+  "tung_tram": {
+   "auroc": 0.7969665400510288,
+   "brier": 0.16890132708846906,
+   "brier_skill": 0.1264636896395831
+  },
+  "hieu_brier_gop_tru_tung_tram": 0.00395374601593132,
+  "hieu_ci": [
+   0.0022604934858888133,
+   0.005705089800131394
+  ]
+ },
+ "bo_mot_tram": {
+  "lr": {
+   "so_tram": 14,
+   "brier_skill_trung_binh": 0.0894,
+   "so_tram_hon_khi_hau": 13,
+   "thap_nhat": -0.0636,
+   "cao_nhat": 0.1844
+  },
+  "gbm": {
+   "so_tram": 14,
+   "brier_skill_trung_binh": 0.1061,
+   "so_tram_hon_khi_hau": 14,
+   "thap_nhat": 0.0285,
+   "cao_nhat": 0.2165
+  }
+ }
+}

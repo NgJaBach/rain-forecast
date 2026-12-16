@@ -1,0 +1,12 @@
+# Exact versions the project was last run and tested with (Python 3.12, CPU only).
+# requirements.txt sets minimums; install from this file to reproduce that environment.
+fastapi==0.159.1
+uvicorn==0.54.0
+scikit-learn==1.9.1
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+joblib==1.6.0
+starlette==1.9.0
+pydantic==2.14.1
+threadpoolctl==3.7.0

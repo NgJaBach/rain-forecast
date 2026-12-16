@@ -1,0 +1,60 @@
+{
+ "feature_source": "era5",
+ "train_period": "2010-01-01..2020-12-31",
+ "horizons": [
+  1,
+  2,
+  3
+ ],
+ "thresholds_mm": [
+  1.0,
+  10.0,
+  25.0
+ ],
+ "models": {
+  "1|1.0": "lr",
+  "1|10.0": "lr",
+  "1|25.0": "lr",
+  "2|1.0": "lr",
+  "2|10.0": "lr",
+  "2|25.0": "lr",
+  "3|1.0": "lr",
+  "3|10.0": "lr",
+  "3|25.0": "lr"
+ },
+ "measured": {
+  "nguon": "pilot_so_bo.py, một lần chạy sơ bộ, 14 trạm gộp, siêu tham số mặc định",
+  "test_rows": 14036,
+  "models": {
+   "climatology": {
+    "auroc": 0.723,
+    "brier": 0.1933
+   },
+   "persistence": {
+    "auroc": 0.704,
+    "brier": 0.1894
+   },
+   "lr": {
+    "auroc": 0.783,
+    "brier": 0.1734,
+    "brier_skill": 0.103
+   },
+   "gbm": {
+    "auroc": 0.807,
+    "brier": 0.1655,
+    "brier_skill": 0.144
+   }
+  }
+ },
+ "attribution": [
+  "Dữ liệu thời tiết: Open-Meteo.com (CC BY 4.0).",
+  "Số đo mưa: NOAA GHCN-Daily."
+ ],
+ "limits": [
+  "Chỉ dự báo cho 14 trạm đo; không suy ra cho vị trí không có trạm.",
+  "Nhãn là số đo mưa tại trạm; số đo có ngày thiếu, từ 3% đến 41% số ngày tùy trạm.",
+  "Mốc so sánh với dự báo số trị chỉ có trên khoảng ngắn từ 2024-03 đến 2024-12.",
+  "Ngưỡng 10 mm và 25 mm là quy ước của dự án, không phải phân cấp chính thức.",
+  "Không phải cảnh báo thiên tai và không thay thế dự báo chính thức."
+ ]
+}

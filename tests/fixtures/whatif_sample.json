@@ -1,0 +1,49 @@
+{
+ "p_rain": 0.7644,
+ "p_moderate": 0.5303,
+ "p_heavy": 0.2769,
+ "explain": [
+  {
+   "feature": "cloud_l1",
+   "label": "Mây hôm qua",
+   "value": 18.0,
+   "contribution": 0.7222
+  },
+  {
+   "feature": "rh",
+   "label": "Độ ẩm",
+   "value": 95.0,
+   "contribution": 0.6905
+  },
+  {
+   "feature": "cloud",
+   "label": "Mây che phủ",
+   "value": 90.0,
+   "contribution": 0.302
+  },
+  {
+   "feature": "cloud_l2",
+   "label": "Mây hôm kia",
+   "value": 15.0,
+   "contribution": -0.2388
+  },
+  {
+   "feature": "rain_mm",
+   "label": "Mưa hôm nay",
+   "value": 12.0,
+   "contribution": 0.1951
+  },
+  {
+   "feature": "w_max",
+   "label": "Gió mạnh nhất",
+   "value": 8.5,
+   "contribution": -0.1472
+  },
+  {
+   "feature": "bias",
+   "label": "Mức nền",
+   "value": 1.0,
+   "contribution": -0.652
+  }
+ ]
+}

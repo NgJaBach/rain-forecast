@@ -1,0 +1,7 @@
+# Generated on each machine: virtual environment, trained model bundle, live-data cache
+.venv/
+models/
+cache/
+__pycache__/
+.pytest_cache/
+*.pyc

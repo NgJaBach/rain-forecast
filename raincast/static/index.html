@@ -1,0 +1,1692 @@
+<!doctype html>
+<!--
+  Trang demo dự báo mưa tại trạm đo, bản 2 (một file, không phụ thuộc mạng ngoài).
+  Hệ thống: lưới hai cột. Cột trái cố định (bản đồ, thử đổi số liệu), cột phải đổi theo chế độ xem.
+  Chữ ngắn, không câu giải thích; phần tĩnh nằm ở Phụ lục. Số lớn đọc được từ xa.
+  Chỉ gọi /api/* và /static/vn_outline.json theo hợp đồng trong raincast/contract.py.
+  Mọi chữ động gán qua textContent; phần tử dựng bằng createElement và createElementNS.
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Dự báo mưa</title>
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --fg: #16191e; --muted: #4b5563; --line: #d6dce4;
+  --accent: #1b5fa8; --on-accent: #ffffff; --rain: #1b5fa8; --dry: #a15c0f;
+  --land: #e6eaef; --land-line: #94a1b0; --focus: #e07b00;
+  --track: #e3e7ed; --skel: #e6eaf0; --skel-hi: #f3f5f8;
+  --neutral-bg: #edf0f4; --neutral-fg: #2a3340;
+  --warn-bg: #fff1d6; --warn-fg: #6b4500; --err-bg: #fde8e8; --err-fg: #8a1c1c; --ok: #1f7a4d;
+  --p0: #eef4fb; --p1: #bcd6f2; --p2: #80b1e4; --p3: #3f82c9; --p4: #174a86; --p-none: #c9ced6;
+  --gap: 16px; --r: 12px; --hdr: 56px;
+}
+/* Giao diện theo hệ điều hành, trừ khi người dùng chọn Sáng hoặc Tối ở đầu trang (thuộc tính data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1217; --panel: #171c23; --fg: #e8ebf0; --muted: #a9b2bf; --line: #2d3641;
+    --accent: #8cc0f5; --on-accent: #0b1726; --rain: #8cc0f5; --dry: #e8ad68;
+    --land: #222a34; --land-line: #55606e; --focus: #ffb347;
+    --track: #2a323d; --skel: #232a33; --skel-hi: #2d3540;
+    --neutral-bg: #2a323d; --neutral-fg: #e8ebf0;
+    --warn-bg: #3a2e14; --warn-fg: #f3d28b; --err-bg: #3b1a1a; --err-fg: #f6b4b4; --ok: #7fd3a4;
+    --p0: #2b3644; --p1: #2f5784; --p2: #3f7fc4; --p3: #79b2ee; --p4: #c4e0ff; --p-none: #4a5360;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+    --bg: #0e1217; --panel: #171c23; --fg: #e8ebf0; --muted: #a9b2bf; --line: #2d3641;
+    --accent: #8cc0f5; --on-accent: #0b1726; --rain: #8cc0f5; --dry: #e8ad68;
+    --land: #222a34; --land-line: #55606e; --focus: #ffb347;
+    --track: #2a323d; --skel: #232a33; --skel-hi: #2d3540;
+    --neutral-bg: #2a323d; --neutral-fg: #e8ebf0;
+    --warn-bg: #3a2e14; --warn-fg: #f3d28b; --err-bg: #3b1a1a; --err-fg: #f6b4b4; --ok: #7fd3a4;
+    --p0: #2b3644; --p1: #2f5784; --p2: #3f7fc4; --p3: #79b2ee; --p4: #c4e0ff; --p-none: #4a5360;
+}
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh;
+  font: 16px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--panel); color: var(--fg); padding: 8px 12px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; }
+h1 { font-size: 1.3rem; margin: 0; line-height: 1.2; letter-spacing: 0.01em; white-space: nowrap; }
+h2 { font-size: 1.05rem; margin: 0; line-height: 1.25; }
+h3 { font-size: 0.95rem; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); border-radius: 8px;
+  padding: 6px 14px; cursor: pointer; min-height: 38px; font-weight: 600;
+}
+button.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+button.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button { white-space: nowrap; }
+select, input[type="date"] {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 38px; max-width: 100%;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px; margin: 0; }
+label { font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* ---- đầu trang ---- */
+header.top {
+  height: var(--hdr); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.status { display: flex; align-items: center; gap: 10px; }
+.status a { color: var(--muted); text-decoration: none; font-size: 0.92rem; padding: 6px 4px; }
+.status a:hover { color: var(--accent); text-decoration: underline; }
+.theme { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.theme button {
+  background: transparent; color: var(--muted); border: 0; border-radius: 0; min-height: 36px; padding: 6px 12px;
+}
+.theme button + button { border-left: 1px solid var(--line); }
+.theme button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: 0.92rem;
+  border: 1px solid var(--line); background: var(--neutral-bg); color: var(--neutral-fg); white-space: nowrap;
+}
+.chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.chip.live::before { background: var(--ok); }
+.chip.cache, .chip.sample, .chip.history { background: var(--warn-bg); color: var(--warn-fg); border-color: transparent; }
+.chip.cache::before, .chip.sample::before, .chip.history::before { background: var(--warn-fg); }
+.chip.error { background: var(--err-bg); color: var(--err-fg); border-color: transparent; }
+.chip.error::before { background: var(--err-fg); }
+.chip .time { font-weight: 400; opacity: 0.85; }
+.banner { background: var(--warn-bg); color: var(--warn-fg); padding: 6px 20px; font-weight: 600; font-size: 0.92rem; }
+
+/* ---- khung chính ---- */
+.stage { display: grid; grid-template-columns: clamp(380px, 34%, 680px) minmax(0, 1fr); gap: var(--gap); padding: var(--gap) 20px; align-items: stretch; }
+.left { display: flex; flex-direction: column; gap: var(--gap); align-self: start; }
+@media (min-width: 1000px) and (min-height: 700px) {
+  .left { position: sticky; top: 12px; height: calc(100vh - var(--hdr) - 2 * var(--gap) - 2px); }
+  .right { min-height: calc(100vh - var(--hdr) - 2 * var(--gap) - 2px); }
+}
+.right { min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.view { display: flex; flex-direction: column; gap: var(--gap); flex: 1 1 auto; }
+.why { flex: 1 1 0; display: flex; flex-direction: column; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; min-height: 36px; }
+.err { background: var(--err-bg); color: var(--err-fg); border-radius: 8px; padding: 8px 12px; margin: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.err p { margin: 0; }
+.err button { background: var(--err-fg); color: var(--err-bg); border-color: var(--err-fg); min-height: 32px; padding: 2px 12px; }
+
+/* ---- bản đồ ---- */
+.map-panel { flex: 1 1 auto; min-height: 340px; display: flex; flex-direction: column; padding: 10px 12px; }
+.map-box { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.map-canvas { position: relative; min-height: 0; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.land { fill: var(--land); stroke: var(--land-line); stroke-width: 1; }
+.dot { cursor: pointer; }
+.dot .hit { fill: transparent; }
+.dot .mark { stroke: var(--fg); stroke-width: 1.2; fill: var(--p-none); }
+.dot.pending .mark { stroke-dasharray: 2 2; }
+.dot.failed .mark { fill: var(--panel); stroke-dasharray: 1 2; }
+.dot.b0 .mark { fill: var(--p0); } .dot.b1 .mark { fill: var(--p1); } .dot.b2 .mark { fill: var(--p2); }
+.dot.b3 .mark { fill: var(--p3); } .dot.b4 .mark { fill: var(--p4); }
+.dot .ring { fill: none; stroke: var(--focus); stroke-width: 3; opacity: 0; }
+.dot.selected .ring { opacity: 1; }
+.dot:focus { outline: none; }
+.dot:focus-visible .ring { opacity: 1; stroke-dasharray: 4 2; }
+.map-label { fill: var(--fg); paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; }
+.dot.selected .map-label { font-weight: 700; }
+.map-label.skip { display: none; }
+.dot.selected .map-label.skip, .dot:hover .map-label.skip, .dot:focus-visible .map-label.skip { display: inline; }
+.legend { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 0.82rem; color: var(--muted); padding-bottom: 4px; }
+.legend b { color: var(--fg); font-size: 0.82rem; margin-bottom: 2px; }
+.legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sw { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--fg); flex: none; }
+.map-foot { display: flex; align-items: center; gap: 8px; min-height: 0; }
+#map-progress { margin: 0; }
+
+/* ---- thanh chọn trạm và chế độ xem ---- */
+.bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.bar-row select { min-width: 220px; font-weight: 600; font-size: 1.05rem; }
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.tabs button { background: transparent; color: var(--muted); border: 0; border-radius: 0; padding: 6px 18px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---- ba thẻ ngày ---- */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.day {
+  background: var(--panel); border: 2px solid var(--line); border-radius: var(--r); padding: 14px 16px 12px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.day:hover { border-color: var(--land-line); }
+.day.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.day-head { display: flex; flex-direction: column; line-height: 1.2; }
+.day-head .rel { font-weight: 700; font-size: 1.1rem; }
+.day-head .date { color: var(--muted); font-size: 0.88rem; }
+.big { font-size: clamp(2.2rem, 6.8vh, 4.8rem); font-weight: 700; line-height: 1.05; color: var(--rain); font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 12px; background: var(--track); border-radius: 6px; margin: 4px 0; }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rain); border-radius: 6px; }
+.bar .tick { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--fg); border-radius: 1px; }
+.mini { display: flex; justify-content: space-between; gap: 8px; font-size: 0.92rem; color: var(--muted); }
+.mini b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.badge { display: inline-block; border-radius: 6px; padding: 2px 10px; font-weight: 700; font-size: 0.88rem; }
+.badge.nhieu_kha_nang { background: var(--rain); color: var(--on-accent); }
+.badge.it_kha_nang { background: var(--neutral-bg); color: var(--neutral-fg); border: 1px solid var(--line); }
+.badge.chua_ro { background: var(--warn-bg); color: var(--warn-fg); }
+.umb { font-weight: 700; font-size: 0.92rem; }
+.umb.yes { color: var(--rain); }
+.umb.no { color: var(--muted); font-weight: 600; }
+.nwp { font-size: 0.85rem; color: var(--muted); }
+.strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.key-tick { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.88rem; }
+.key-tick i { width: 3px; height: 16px; background: var(--fg); border-radius: 1px; display: inline-block; }
+.umb-ctl { display: flex; align-items: center; gap: 10px; min-width: 280px; flex: 0 1 380px; }
+.umb-ctl label { white-space: nowrap; }
+.umb-ctl output { white-space: nowrap; color: var(--muted); font-size: 0.88rem; min-width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- vì sao ---- */
+.div-rows { display: grid; gap: 6px; flex: 1 1 auto; grid-auto-rows: minmax(26px, 1fr); max-height: 360px; }
+.div-row { display: grid; grid-template-columns: minmax(150px, 0.9fr) 2fr; gap: 14px; align-items: center; }
+.div-row .lbl { display: flex; justify-content: space-between; gap: 8px; }
+.div-row .val { color: var(--muted); font-variant-numeric: tabular-nums; }
+.div-track { position: relative; height: 24px; }
+.div-track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.div-bar { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; }
+.div-bar.pos { background: var(--rain); }
+.div-bar.neg { background: var(--dry); }
+.legend-div { display: grid; grid-template-columns: minmax(150px, 0.9fr) 1fr 1fr; gap: 14px; font-size: 0.82rem; color: var(--muted); margin: 0 0 6px; }
+.legend-div span:nth-child(3) { text-align: right; }
+
+/* ---- thử đổi số liệu ---- */
+.sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.slider-row label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.95rem; }
+.slider-row output { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.compare { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: flex-end; margin-top: 10px; min-height: 64px; }
+.compare .cap { font-weight: 700; align-self: center; margin-right: 4px; }
+.compare .big { font-size: 2.3rem; }
+.compare .small { display: block; }
+.delta { font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--neutral-bg); color: var(--neutral-fg); align-self: center; }
+.delta.up { background: var(--rain); color: var(--on-accent); }
+
+/* ---- lịch sử ---- */
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin-bottom: 10px; }
+.controls > div { display: flex; flex-direction: column; gap: 4px; }
+.chart { width: 100%; overflow: hidden; }
+.chart svg { width: 100%; height: auto; display: block; }
+.axis { stroke: var(--line); stroke-width: 1; }
+.axis-text { fill: var(--muted); font-size: 11px; }
+.gauge-bar { fill: var(--rain); opacity: 0.85; }
+.gauge-miss { stroke: var(--muted); stroke-width: 1.5; }
+.p-line { fill: none; stroke: var(--dry); stroke-width: 2; }
+.nwp-mark { fill: var(--panel); stroke: var(--fg); stroke-width: 1.3; }
+.diag { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.rel-line { fill: none; stroke: var(--rain); stroke-width: 2; }
+.rel-pt { fill: var(--rain); stroke: var(--panel); stroke-width: 1; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); margin: 6px 0; }
+.chart-legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: middle; }
+.lg-bar { background: var(--rain); }
+.lg-line { background: var(--dry); height: 3px !important; }
+.lg-nwp { border: 1.5px solid var(--fg); border-radius: 50%; width: 10px !important; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin: 6px 0; }
+.stats b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.note-chip { display: inline-block; border-radius: 6px; padding: 2px 10px; font-size: 0.85rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
+.replay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 8px; }
+.replay .day { cursor: default; border-width: 1px; }
+.replay .day:hover { border-color: var(--line); }
+.judge { font-weight: 700; }
+.judge.ok { color: var(--ok); }
+.judge.bad { color: var(--err-fg); }
+.tbl-wrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+details { margin: 8px 0; }
+summary { cursor: pointer; color: var(--accent); }
+
+/* ---- đang tải ---- */
+.skel { background: linear-gradient(90deg, var(--skel), var(--skel-hi), var(--skel)); background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear; border-radius: 8px; min-height: 18px; margin: 6px 0; }
+.skel.tall { min-height: 200px; margin: 0; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* ---- chế độ trình bày IT3190: không có Phụ lục ---- */
+html.ban-it3190 #phu-luc, html.ban-it3190 a[href="#phu-luc"] { display: none; }
+/* ---- phụ lục ---- */
+.appendix { padding: 8px 20px 28px; }
+.appendix > h2 { font-size: 1.15rem; margin: 8px 0 12px; }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--gap); align-items: start; }
+.app-grid .panel > h3 { margin-top: 0; font-size: 1rem; }
+#model-body h3 { margin-top: 16px; }
+dl.kv { margin: 0; display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 2px 12px; }
+dl.kv dt { font-weight: 600; word-break: break-word; }
+dl.kv dd { margin: 0; word-break: break-word; }
+.measured { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+#outlook-warnings { margin: 0; padding-left: 18px; }
+footer { border-top: 1px solid var(--line); padding: 14px 20px 22px; color: var(--muted); font-size: 0.9rem; }
+footer p { margin: 0 0 4px; }
+
+/* ---- màn hình hẹp: một cột, bản đồ lên đầu ---- */
+@media (max-width: 999px) {
+  .stage { display: flex; flex-direction: column; align-items: stretch; padding: 12px; }
+  .left { align-self: auto; }
+  .left { display: contents; }
+  .map-panel { order: 1; height: min(78vw, 480px); min-height: 300px; flex: none; }
+  .right { order: 2; }
+  .whatif { order: 3; }
+  .cards { grid-template-columns: 1fr; }
+  .replay { grid-template-columns: 1fr; }
+  .sliders { grid-template-columns: 1fr; }
+  header.top { padding: 0 12px; }
+  h1 { font-size: 1.15rem; }
+  .chip { padding: 4px 10px; font-size: 0.85rem; }
+  .status { gap: 8px; }
+  .chip .time { display: none; }
+  .theme button { padding: 4px 9px; }
+  button { padding: 4px 10px; }
+  .status a { display: none; }
+  .appendix { padding: 8px 12px 24px; }
+  .big { font-size: 2.6rem; }
+  .div-row, .legend-div { grid-template-columns: 1fr; gap: 4px; }
+  .legend-div span:nth-child(1) { display: none; }
+}
+@media (max-width: 520px) {
+  header.top { height: auto; min-height: var(--hdr); flex-wrap: wrap; row-gap: 6px; padding: 8px 10px; }
+  .status { gap: 6px; flex-wrap: wrap; }
+}
+@media (max-height: 820px) and (min-width: 1000px) {
+  .day { padding: 10px 14px 8px; gap: 4px; }
+  .panel { padding: 10px 14px; }
+  .panel-head { margin-bottom: 6px; min-height: 30px; }
+  .compare { min-height: 56px; margin-top: 6px; }
+  .compare .big { font-size: 2rem; }
+}
+@media (max-height: 699px) and (min-width: 1000px) {
+  .map-panel { height: 380px; flex: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
+<header class="top">
+  <h1>Dự báo mưa</h1>
+  <div class="status">
+    <a href="#phu-luc">Phụ lục</a>
+    <span id="source-chip" class="chip" role="status" aria-live="polite">Đang tải</span>
+    <button id="refresh-btn" type="button" class="ghost" disabled>Làm mới</button>
+    <div class="theme" role="group" aria-label="Giao diện">
+      <button id="theme-light" type="button" aria-pressed="false">Sáng</button>
+      <button id="theme-dark" type="button" aria-pressed="false">Tối</button>
+    </div>
+  </div>
+</header>
+<div id="offline-banner" class="banner" role="alert" hidden>Mất kết nối mạng</div>
+
+<main id="main" class="stage">
+
+  <div class="left">
+    <section class="panel map-panel" aria-label="Bản đồ các trạm">
+      <div class="map-box">
+        <div class="map-canvas">
+          <svg id="map" viewBox="0 0 400 760" role="group" aria-label="Bản đồ Việt Nam, chọn một chấm để xem dự báo">
+            <g id="map-land"></g>
+            <g id="map-dots"></g>
+          </svg>
+        </div>
+        <div class="legend" id="map-legend" aria-hidden="true"></div>
+      </div>
+      <div class="map-foot">
+        <p id="map-progress" class="small muted" aria-live="polite" hidden></p>
+        <button id="map-resume" type="button" class="ghost" hidden>Nạp tiếp</button>
+        <p id="map-note" class="small muted" hidden></p>
+      </div>
+      <div id="stations-error" class="err" role="alert" hidden></div>
+    </section>
+
+    <section class="panel whatif" aria-labelledby="h-whatif">
+      <div class="panel-head">
+        <h2 id="h-whatif">Thử đổi số liệu</h2>
+        <button id="whatif-reset" type="button" class="ghost" disabled>Đặt lại</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <label for="whatif-rh">Độ ẩm <output id="whatif-rh-out" for="whatif-rh"></output></label>
+          <input id="whatif-rh" type="range" min="0" max="100" step="1" value="75" disabled>
+        </div>
+        <div class="slider-row">
+          <label for="whatif-cloud">Mây che phủ <output id="whatif-cloud-out" for="whatif-cloud"></output></label>
+          <input id="whatif-cloud" type="range" min="0" max="100" step="1" value="50" disabled>
+        </div>
+        <div class="slider-row">
+          <label for="whatif-p">Khí áp <output id="whatif-p-out" for="whatif-p"></output></label>
+          <input id="whatif-p" type="range" min="990" max="1030" step="0.1" value="1010" disabled>
+        </div>
+        <div class="slider-row">
+          <label for="whatif-rain">Mưa hôm nay <output id="whatif-rain-out" for="whatif-rain"></output></label>
+          <input id="whatif-rain" type="range" min="0" max="50" step="0.5" value="0" disabled>
+        </div>
+      </div>
+      <div id="whatif-result" class="compare" aria-live="polite"></div>
+      <div id="whatif-error" class="err" role="alert" hidden></div>
+    </section>
+  </div>
+
+  <div class="right">
+    <div class="bar-row">
+      <select id="station-select" aria-label="Trạm" disabled><option value="">Đang tải</option></select>
+      <div class="tabs" role="tablist" aria-label="Chế độ xem">
+        <button id="tab-forecast" type="button" role="tab" aria-selected="true" aria-controls="view-forecast" data-view="forecast">Dự báo</button>
+        <button id="tab-history" type="button" role="tab" aria-selected="false" aria-controls="view-history" data-view="history">Lịch sử</button>
+      </div>
+    </div>
+
+    <div id="view-forecast" role="tabpanel" aria-labelledby="tab-forecast" class="view">
+      <div id="outlook-error" class="err" role="alert" hidden></div>
+      <div id="outlook-cards" class="cards" role="group" aria-label="Chọn ngày" aria-live="polite"></div>
+      <div class="strip">
+        <span class="key-tick"><i></i>Trung bình nhiều năm</span>
+        <div class="umb-ctl">
+          <label for="umbrella-k">Ngại ướt</label>
+          <input id="umbrella-k" type="range" min="1" max="10" step="1" value="3">
+          <output id="umbrella-k-out" for="umbrella-k"></output>
+        </div>
+      </div>
+      <section class="panel why" aria-labelledby="why-head">
+        <div class="panel-head"><h2 id="why-head">Vì sao</h2></div>
+        <div class="legend-div" aria-hidden="true"><span></span><span>Ít mưa hơn</span><span>Mưa nhiều hơn</span></div>
+        <div id="why-chart" class="div-rows"></div>
+      </section>
+    </div>
+
+    <div id="view-history" role="tabpanel" aria-labelledby="tab-history" class="view" hidden>
+      <section class="panel" id="history-section" aria-label="Lịch sử">
+        <div class="controls">
+          <div><label for="history-start">Từ ngày</label><input id="history-start" type="date"></div>
+          <div><label for="history-end">Đến ngày</label><input id="history-end" type="date"></div>
+          <div><button id="history-load" type="button" disabled>Xem</button></div>
+        </div>
+        <div id="history-error" class="err" role="alert" hidden></div>
+        <div class="chart-legend" aria-hidden="true">
+          <span><i class="lg-bar"></i>Mưa đo (mm)</span>
+          <span><i class="lg-line"></i>Xác suất mô hình</span>
+          <span><i class="lg-nwp"></i>Dự báo số trị (mm)</span>
+        </div>
+        <div id="history-chart" class="chart"></div>
+        <div id="history-summary" class="stats"></div>
+        <div id="history-table"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-replay">
+        <div class="panel-head"><h2 id="h-replay">Xem lại một ngày</h2></div>
+        <div class="controls">
+          <div><label for="replay-date">Ngày gốc</label><input id="replay-date" type="date"></div>
+          <div><button id="replay-btn" type="button" disabled>Phát lại</button></div>
+          <span id="replay-flag" class="note-chip" hidden>Gồm ngày đã dùng khi huấn luyện</span>
+        </div>
+        <div id="replay-error" class="err" role="alert" hidden></div>
+        <div id="replay-result" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+</main>
+
+<section class="appendix" id="phu-luc" aria-labelledby="h-app">
+  <h2 id="h-app">Phụ lục</h2>
+  <div class="app-grid">
+    <section class="panel" id="reliability-section" aria-labelledby="h-rel">
+      <h3 id="h-rel">Độ tin cậy</h3>
+      <div class="controls">
+        <div><label for="rel-scope">Phạm vi</label>
+          <select id="rel-scope"><option value="all">Tất cả trạm</option><option value="" id="rel-scope-station" disabled>Trạm đang chọn</option></select></div>
+        <div><label for="rel-horizon">Ngày dự báo</label>
+          <select id="rel-horizon"><option value="1">Ngày thứ 1</option><option value="2">Ngày thứ 2</option><option value="3">Ngày thứ 3</option></select></div>
+      </div>
+      <div id="rel-error" class="err" role="alert" hidden></div>
+      <div id="rel-chart" class="chart" style="max-width: 420px;"></div>
+      <p class="small muted">Càng sát đường chéo càng đáng tin</p>
+    </section>
+    <section class="panel" aria-labelledby="h-model">
+      <h3 id="h-model">Về mô hình</h3>
+      <div id="model-error" class="err" role="alert" hidden></div>
+      <div id="model-body"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-notes">
+      <h3 id="h-notes">Ghi chú</h3>
+      <ul id="outlook-warnings" class="small"></ul>
+      <h3 style="margin-top:16px">Trạm</h3>
+      <dl id="station-meta" class="kv"></dl>
+      <h3 style="margin-top:16px">Máy chủ</h3>
+      <dl id="health-line" class="kv"></dl>
+    </section>
+  </div>
+</section>
+
+<footer>
+  <p>Dữ liệu thời tiết: Open-Meteo.com (CC BY 4.0). Số đo mưa: NOAA GHCN-Daily.</p>
+  <p>Ước lượng thống kê, không thay thế dự báo chính thức.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  /* Chế độ trình bày cho học phần IT3190 (?ban=it3190): ẩn Phụ lục, vì báo cáo học phần chỉ đánh giá phần dự báo chính. */
+  if (/[?&]ban=it3190(?:&|$)/.test(location.search)) { document.documentElement.classList.add('ban-it3190'); }
+
+  /* ---------- Tiện ích DOM: chỉ createElement, createElementNS và textContent ---------- */
+  function byId(id) {
+    var n = document.getElementById(id);
+    if (!n) { throw new Error('Thiếu phần tử #' + id); }
+    return n;
+  }
+  /* Lấy không gian tên SVG từ thẻ svg có sẵn trong trang, không cần chuỗi địa chỉ. */
+  var SVGNS = byId('map').namespaceURI;
+
+  /* ---------- Giao diện Sáng hoặc Tối: mặc định theo hệ điều hành, lựa chọn nhớ trong trình duyệt ---------- */
+  (function () {
+    var root = document.documentElement;
+    var KEY = 'raincast-theme';
+    var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var saved = null;
+    try { saved = window.localStorage.getItem(KEY); } catch (e) { saved = null; }
+    function current() {
+      var t = root.getAttribute('data-theme');
+      if (t === 'light' || t === 'dark') { return t; }
+      return dark && dark.matches ? 'dark' : 'light';
+    }
+    function sync() {
+      var t = current();
+      byId('theme-light').setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+      byId('theme-dark').setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    }
+    function choose(t) {
+      root.setAttribute('data-theme', t);
+      try { window.localStorage.setItem(KEY, t); } catch (e) { /* trình duyệt chặn lưu: vẫn đổi trong phiên này */ }
+      sync();
+    }
+    if (saved === 'light' || saved === 'dark') { root.setAttribute('data-theme', saved); }
+    byId('theme-light').addEventListener('click', function () { choose('light'); });
+    byId('theme-dark').addEventListener('click', function () { choose('dark'); });
+    if (dark && dark.addEventListener) { dark.addEventListener('change', sync); }
+    sync();
+  })();
+
+  function setAttrs(n, attrs) {
+    if (!attrs) { return; }
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) { return; }
+      if (k === 'text') { n.textContent = String(v); } else { n.setAttribute(k, v === true ? '' : String(v)); }
+    });
+  }
+  function append(n, ch) {
+    if (ch === null || ch === undefined || ch === false) { return; }
+    if (Array.isArray(ch)) { ch.forEach(function (c) { append(n, c); }); return; }
+    if (typeof ch === 'string' || typeof ch === 'number') { n.appendChild(document.createTextNode(String(ch))); return; }
+    n.appendChild(ch);
+  }
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    setAttrs(n, attrs); append(n, children);
+    return n;
+  }
+  function svg(tag, attrs, children) {
+    var n = document.createElementNS(SVGNS, tag);
+    setAttrs(n, attrs); append(n, children);
+    return n;
+  }
+  function clear(n) { while (n.firstChild) { n.removeChild(n.firstChild); } }
+  function skeleton(box, count, cls) {
+    clear(box);
+    for (var i = 0; i < count; i++) { box.appendChild(el('div', { 'class': 'skel' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' })); }
+  }
+
+  /* ---------- Định dạng số và ngày (dấu chấm thập phân, phần trăm không lẻ) ---------- */
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function pct(p) {
+    if (!isNum(p)) { return '?'; }
+    var r = Math.round(p * 100);
+    if (r === 0 && p > 0) { return '<1%'; }
+    if (r === 100 && p < 1) { return '>99%'; }
+    return r + '%';
+  }
+  function mm(v) { return isNum(v) ? v.toFixed(1) + ' mm' : 'không có'; }
+  var UNITS = { t_mean: '°C', rh: '%', p: 'hPa', cloud: '%', w_mean: 'km/h', w_max: 'km/h', rain_mm: 'mm',
+    dp: 'hPa', rain_3d: 'mm', lat: '°', lon: '°' };
+  function unitOf(f) { return UNITS[String(f).replace(/_l[12]$/, '')] || ''; }
+  function fmtFeature(f, v) {
+    if (!isNum(v)) { return 'không có'; }
+    var u = unitOf(f);
+    var d = u === '%' ? 0 : (String(f).indexOf('doy') === 0 ? 2 : 1);
+    var t = v.toFixed(d);
+    if (!u) { return t; }
+    return (u === '%' || u === '°') ? t + u : t + ' ' + u;
+  }
+  function signed(v) { return isNum(v) ? (v >= 0 ? '+' : '') + v.toFixed(2) : '?'; }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function parseDay(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function fmtDay(ms) {
+    var d = new Date(ms);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  }
+  function addDays(s, n) { var t = parseDay(s); return t === null ? '' : fmtDay(t + n * 86400000); }
+  function diffDays(a, b) { var x = parseDay(a), y = parseDay(b); return (x === null || y === null) ? null : Math.round((y - x) / 86400000); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function weekday(s) { var t = parseDay(s); return t === null ? '' : WEEKDAYS[new Date(t).getUTCDay()]; }
+  function shortDate(s) { var t = parseDay(s); return t === null ? '' : pad(new Date(t).getUTCDate()) + '/' + pad(new Date(t).getUTCMonth() + 1); }
+  function relLabel(s) {
+    var d = diffDays(todayStr(), s);
+    if (d === 0) { return 'Hôm nay'; }
+    if (d === 1) { return 'Ngày mai'; }
+    if (d === 2) { return 'Ngày kia'; }
+    if (d === -1) { return 'Hôm qua'; }
+    return null;
+  }
+  function dayName(date) { return relLabel(date) || weekday(date); }
+  function fmtTime(iso) {
+    if (typeof iso !== 'string') { return ''; }
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(iso);
+    if (!m) { return ''; }
+    return m[1] === todayStr() ? m[2] : shortDate(m[1]) + ' ' + m[2];
+  }
+  function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  /* ---------- Gọi API và thông báo lỗi ---------- */
+  function ApiError(status, detail, kind) { this.status = status; this.detail = detail || ''; this.kind = kind || ''; }
+  function shapeError() { return new ApiError(0, '', 'shape'); }
+
+  function api(path, body) {
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    var init = { headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store' };
+    if (body !== undefined) {
+      init.method = 'POST';
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    if (ctrl) { init.signal = ctrl.signal; }
+    function done() { if (timer) { clearTimeout(timer); } }
+    return fetch(path, init).then(function (res) {
+      return res.text().then(function (txt) {
+        done();
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!res.ok) {
+          var d = '';
+          if (data && typeof data.detail === 'string') { d = data.detail; }
+          else if (data && typeof data.message === 'string') { d = data.message; }
+          throw new ApiError(res.status, d.slice(0, 300));
+        }
+        if (data === null || typeof data !== 'object') { throw new ApiError(res.status, '', 'parse'); }
+        return data;
+      });
+    }, function (e) {
+      done();
+      throw new ApiError(0, '', (e && e.name === 'AbortError') ? 'timeout' : 'network');
+    });
+  }
+
+  function errorMessage(err) {
+    if (!(err instanceof ApiError)) { return 'Trang gặp lỗi'; }
+    if (err.kind === 'shape' || err.kind === 'parse') { return 'Dữ liệu không đọc được'; }
+    if (err.status === 0) {
+      if (err.kind === 'timeout') { return 'Máy chủ không trả lời'; }
+      return navigator.onLine === false ? 'Mất kết nối mạng' : 'Không kết nối được máy chủ';
+    }
+    if (err.status === 400) { return 'Yêu cầu không hợp lệ'; }
+    if (err.status === 404) { return 'Không có dữ liệu cho trạm hoặc ngày này'; }
+    if (err.status === 413) { return 'Yêu cầu quá lớn'; }
+    if (err.status === 429) { return 'Gửi quá nhanh, thử lại sau vài giây'; }
+    if (err.status === 503) { return 'Máy chủ chưa có nguồn dữ liệu'; }
+    return 'Máy chủ gặp lỗi';
+  }
+  function showError(box, err, retry) {
+    clear(box);
+    box.hidden = false;
+    append(box, el('p', { text: errorMessage(err) }));
+    if (retry) {
+      var b = el('button', { type: 'button', text: 'Thử lại' });
+      b.addEventListener('click', function () { hideError(box); retry(); });
+      box.appendChild(b);
+    }
+    if (!(err instanceof ApiError) && window.console) { console.error(err); }
+  }
+  function hideError(box) { clear(box); box.hidden = true; }
+
+  /* ---------- Trạng thái ---------- */
+  var VERDICT_LABELS = { nhieu_kha_nang: 'Nhiều khả năng mưa', it_kha_nang: 'Ít khả năng mưa', chua_ro: 'Chưa rõ' };
+  var SOURCE_LABELS = { live: 'Trực tiếp', cache: 'Bộ nhớ đệm', sample: 'Dữ liệu mẫu', history: 'Diễn tập' };
+  var MAX_PARALLEL = 3;
+  var HISTORY_MAX_DAYS = 400;
+  var state = {
+    stations: [], byKey: {}, outline: null, selected: null, horizon: 1, view: 'forecast',
+    preds: {}, pending: {}, failed: {},
+    proj: null, dots: {},
+    queue: [], active: 0, queueStarted: false, queuePaused: false,
+    whatifSeq: 0, whatifTimer: null, whatifInit: null,
+    historyVisible: false, relVisible: false, historyFor: null, relFor: null,
+    serverDown: false
+  };
+
+  /* ---------- Chip trạng thái, nút làm mới, mất mạng ---------- */
+  function renderSource(pred) {
+    var chip = byId('source-chip');
+    var src = pred ? pred.source : null;
+    var down = state.serverDown;
+    chip.className = 'chip' + (down ? ' error' : (src ? ' ' + src : ''));
+    clear(chip);
+    if (down) { chip.appendChild(document.createTextNode('Mất kết nối')); chip.removeAttribute('title'); return; }
+    if (!src) { chip.appendChild(document.createTextNode('Đang tải')); chip.removeAttribute('title'); return; }
+    chip.appendChild(document.createTextNode(SOURCE_LABELS[src] || String(src)));
+    var when = pred.fetched_at ? fmtTime(pred.fetched_at) : '';
+    if (when) { chip.appendChild(el('span', { 'class': 'time', text: when })); }
+    chip.setAttribute('title', 'Ngày gốc ' + pred.base_day + (pred.fetched_at ? ', lấy lúc ' + String(pred.fetched_at).slice(0, 16).replace('T', ' ') : ''));
+  }
+  function setServerDown(v) {
+    if (state.serverDown === v) { return; }
+    state.serverDown = v;
+    byId('refresh-btn').textContent = v ? 'Thử lại' : 'Làm mới';
+    renderSource(state.preds[state.selected] || null);
+  }
+  function updateOnline() { byId('offline-banner').hidden = navigator.onLine !== false; }
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+
+  /* ---------- Bản đồ ---------- */
+  function binOf(p) { return !isNum(p) ? null : (p < 0.2 ? 0 : p < 0.4 ? 1 : p < 0.6 ? 2 : p < 0.8 ? 3 : 4); }
+  var LABEL_SIDE = { 'ha-noi': 'left', 'son-la': 'left', 'thanh-hoa': 'left', 'vinh': 'left', 'quy-nhon': 'left', 'nha-trang': 'left' };
+
+  function drawLegend() {
+    var box = byId('map-legend');
+    clear(box);
+    box.appendChild(el('b', { text: 'Xác suất mưa' }));
+    var names = ['từ 80%', '60 đến 80%', '40 đến 60%', '20 đến 40%', 'dưới 20%'];
+    names.forEach(function (n, i) {
+      var sw = el('i', { 'class': 'sw' });
+      sw.style.background = 'var(--p' + (4 - i) + ')';
+      box.appendChild(el('span', null, [sw, n]));
+    });
+    var none = el('i', { 'class': 'sw' });
+    none.style.background = 'var(--p-none)';
+    box.appendChild(el('span', null, [none, 'chưa có']));
+  }
+
+  function makeProjection(outline) {
+    var vb = outline && Array.isArray(outline.viewBox) ? outline.viewBox : null;
+    var bd = outline && Array.isArray(outline.bounds) ? outline.bounds : null;
+    if (vb && bd && vb.length === 4 && bd.length === 4) {
+      return { vb: vb, bounds: bd };
+    }
+    /* Không có đường biên: suy khung từ tọa độ trạm, giữ cùng tỷ lệ độ kinh và độ vĩ. */
+    var lats = state.stations.map(function (s) { return s.lat; });
+    var lons = state.stations.map(function (s) { return s.lon; });
+    var lon0 = Math.min.apply(null, lons) - 1.5, lon1 = Math.max.apply(null, lons) + 1.5;
+    var lat0 = Math.min.apply(null, lats) - 0.8, lat1 = Math.max.apply(null, lats) + 0.8;
+    var W = 400, H = Math.round(W * (lat1 - lat0) / (lon1 - lon0));
+    return { vb: [0, 0, W, H], bounds: [lon0, lat0, lon1, lat1] };
+  }
+  function project(lon, lat) {
+    var b = state.proj.bounds, vb = state.proj.vb;
+    var x = vb[0] + (lon - b[0]) / (b[2] - b[0]) * vb[2];
+    var y = vb[1] + (b[3] - lat) / (b[3] - b[1]) * vb[3];
+    return [x, y];
+  }
+  /* Số đơn vị khung vẽ ứng với một điểm ảnh trên màn hình: chữ và chấm giữ cỡ nhìn thấy dù bản đồ co giãn. */
+  function mapUnit() {
+    var m = byId('map'), vb = state.proj ? state.proj.vb : [0, 0, 400, 760];
+    var w = m.clientWidth || 300, h = m.clientHeight || 560;
+    var scale = Math.min(w / vb[2], h / vb[3]);
+    return scale > 0 ? 1 / scale : 1;
+  }
+
+  function drawMap() {
+    var outline = state.outline;
+    var map = byId('map'), land = byId('map-land'), dots = byId('map-dots');
+    state.proj = makeProjection(outline);
+    map.setAttribute('viewBox', state.proj.vb.join(' '));
+    clear(land); clear(dots);
+    if (outline && typeof outline.mainland === 'string') {
+      land.appendChild(svg('path', { 'class': 'land', d: outline.mainland }));
+      (Array.isArray(outline.islands) ? outline.islands : []).forEach(function (d) {
+        if (typeof d === 'string') { land.appendChild(svg('path', { 'class': 'land', d: d })); }
+      });
+    } else {
+      var note = byId('map-note');
+      note.textContent = 'Không có đường biên bản đồ';
+      note.hidden = false;
+    }
+    var u = mapUnit();
+    var plan = labelPlan(u);
+    state.dots = {};
+    state.stations.forEach(function (s) {
+      var xy = project(s.lon, s.lat);
+      var side = plan[s.key].side;
+      var title = svg('title');
+      var cx = xy[0].toFixed(1), cy = xy[1].toFixed(1);
+      var lx = side === 'left' ? xy[0] - 12 * u : (side === 'right' ? xy[0] + 12 * u : xy[0]);
+      var ly = side === 'up' ? xy[1] - 12 * u : xy[1] + 4.5 * u;
+      var g = svg('g', { 'class': 'dot pending', tabindex: '0', role: 'button', 'data-key': s.key }, [
+        svg('circle', { 'class': 'hit', cx: cx, cy: cy, r: (18 * u).toFixed(1) }),
+        svg('circle', { 'class': 'ring', cx: cx, cy: cy, r: (12 * u).toFixed(1), 'stroke-width': (3 * u).toFixed(2) }),
+        svg('circle', { 'class': 'mark', cx: cx, cy: cy, r: (7.5 * u).toFixed(1), 'stroke-width': (1.4 * u).toFixed(2) }),
+        svg('text', { 'class': 'map-label' + (plan[s.key].hide ? ' skip' : ''), x: lx.toFixed(1), y: ly.toFixed(1),
+          'font-size': (13.5 * u).toFixed(1), 'stroke-width': (4 * u).toFixed(1),
+          'text-anchor': side === 'left' ? 'end' : (side === 'right' ? 'start' : 'middle'), 'aria-hidden': 'true', text: s.name }),
+        title
+      ]);
+      g.addEventListener('click', function () { selectStation(s.key); });
+      g.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectStation(s.key); }
+      });
+      dots.appendChild(g);
+      state.dots[s.key] = { g: g, title: title };
+      updateDot(s.key);
+    });
+  }
+  /* Xếp tên trạm theo điểm ảnh: thử phía ưa thích, phía đối diện, rồi phía trên chấm. Không chỗ nào trống thì ẩn tên
+     (vẫn hiện khi chọn hoặc rê chuột). Trạm đang chọn được xếp trước. */
+  function labelPlan(u) {
+    var px = {}, dotBoxes = [], placed = [], plan = {};
+    state.stations.forEach(function (s) {
+      var xy = project(s.lon, s.lat);
+      px[s.key] = [xy[0] / u, xy[1] / u];
+      dotBoxes.push({ key: s.key, x0: px[s.key][0] - 9, x1: px[s.key][0] + 9, y0: px[s.key][1] - 9, y1: px[s.key][1] + 9 });
+    });
+    function hits(a, b) { return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0; }
+    var order = state.stations.map(function (s) { return s.key; });
+    order.sort(function (a, b) { return (b === state.selected ? 1 : 0) - (a === state.selected ? 1 : 0); });
+    order.forEach(function (k) {
+      var s = state.byKey[k], p = px[k], w = 7.2 * s.name.length;
+      var pref = LABEL_SIDE[k] === 'left' ? 'left' : 'right';
+      var sides = [pref, pref === 'left' ? 'right' : 'left', 'up'];
+      var chosen = null;
+      for (var i = 0; i < sides.length && !chosen; i++) {
+        var side = sides[i], box;
+        if (side === 'left') { box = { x0: p[0] - 12 - w, x1: p[0] - 12, y0: p[1] - 8, y1: p[1] + 8 }; }
+        else if (side === 'right') { box = { x0: p[0] + 12, x1: p[0] + 12 + w, y0: p[1] - 8, y1: p[1] + 8 }; }
+        else { box = { x0: p[0] - w / 2, x1: p[0] + w / 2, y0: p[1] - 27, y1: p[1] - 10 }; }
+        var clash = placed.some(function (q) { return hits(box, q); }) || dotBoxes.some(function (d) { return d.key !== k && hits(box, d); });
+        if (!clash) { chosen = side; placed.push(box); }
+      }
+      plan[k] = chosen ? { side: chosen, hide: false } : { side: pref, hide: true };
+    });
+    return plan;
+  }
+  var mapTimer = null;
+  function redrawMapSoon() {
+    clearTimeout(mapTimer);
+    mapTimer = setTimeout(function () { if (state.stations.length) { drawMap(); } }, 150);
+  }
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(redrawMapSoon).observe(byId('map').parentNode);
+  } else {
+    window.addEventListener('resize', redrawMapSoon);
+  }
+
+  function updateDot(key) {
+    var d = state.dots[key];
+    if (!d) { return; }
+    var s = state.byKey[key];
+    var pred = state.preds[key];
+    var cls = 'dot';
+    var label;
+    if (pred) {
+      var p = pred.outlook[0].p_rain;
+      cls += ' b' + binOf(p);
+      label = s.name + ': ' + pct(p);
+    } else if (state.failed[key]) {
+      cls += ' failed';
+      label = s.name + ': chưa nạp được';
+    } else {
+      cls += ' pending';
+      label = s.name + ': chưa có';
+    }
+    if (key === state.selected) { cls += ' selected'; }
+    d.g.setAttribute('class', cls);
+    d.g.setAttribute('aria-label', label);
+    d.title.textContent = label;
+  }
+
+  /* ---------- Danh sách trạm ---------- */
+  function loadStations() {
+    hideError(byId('stations-error'));
+    var outlineP = api('/static/vn_outline.json').then(function (o) { return o; }, function () { return null; });
+    api('/api/stations').then(function (b) {
+      if (!b || !Array.isArray(b.stations) || !b.stations.length) { throw shapeError(); }
+      state.stations = b.stations.filter(function (s) {
+        return s && typeof s.key === 'string' && typeof s.name === 'string' && isNum(s.lat) && isNum(s.lon);
+      });
+      if (!state.stations.length) { throw shapeError(); }
+      state.byKey = {};
+      state.stations.forEach(function (s) { state.byKey[s.key] = s; });
+      fillSelect();
+      return outlineP.then(function (outline) {
+        state.outline = outline;
+        drawMap();
+        var fromHash = /^#tram=([a-z0-9-]+)$/.exec(location.hash || '');
+        var first = fromHash && state.byKey[fromHash[1]] ? fromHash[1] : state.stations[0].key;
+        selectStation(first);
+      });
+    }).catch(function (e) {
+      setServerDown(true);
+      showError(byId('stations-error'), e, function () { setServerDown(false); loadStations(); });
+    });
+  }
+
+  function fillSelect() {
+    var sel = byId('station-select');
+    clear(sel);
+    var groups = {};
+    state.stations.forEach(function (s) {
+      var r = s.region || 'Khác';
+      if (!groups[r]) { groups[r] = el('optgroup', { label: 'Miền ' + r }); sel.appendChild(groups[r]); }
+      groups[r].appendChild(el('option', { value: s.key, text: s.name }));
+    });
+    sel.disabled = false;
+    byId('refresh-btn').disabled = false;
+  }
+  byId('station-select').addEventListener('change', function (ev) {
+    if (ev.target.value) { selectStation(ev.target.value); }
+  });
+  byId('refresh-btn').addEventListener('click', function () {
+    if (!state.stations.length) { loadStations(); return; }
+    setServerDown(false);
+    if (state.selected) { loadSelected(true); }
+    loadHealth();
+  });
+
+  function renderStationMeta(s) {
+    var dl = byId('station-meta');
+    clear(dl);
+    function row(k, v) { dl.appendChild(el('dt', { text: k })); dl.appendChild(el('dd', { text: v })); }
+    row('Tên', s.name + (s.noaa_name ? ' (' + s.noaa_name + ')' : ''));
+    row('Vị trí', s.lat.toFixed(3) + ', ' + s.lon.toFixed(3));
+    if (s.gauge_first && s.gauge_last) { row('Số đo', s.gauge_first + ' đến ' + s.gauge_last); }
+  }
+
+  function selectStation(key) {
+    if (!state.byKey[key] || key === state.selected) { return; }
+    var prev = state.selected;
+    state.selected = key;
+    byId('station-select').value = key;
+    if (prev && prev !== key) { updateDot(prev); }
+    updateDot(key);
+    try { history.replaceState(null, '', '#tram=' + key); } catch (e) { /* bỏ qua khi trình duyệt chặn */ }
+    var s = state.byKey[key];
+    renderStationMeta(s);
+    var relOpt = byId('rel-scope-station');
+    relOpt.value = key; relOpt.disabled = false; relOpt.textContent = 'Trạm ' + s.name;
+    setupHistoryInputs(s);
+    loadSelected(false);
+    if (state.view === 'history') { loadHistory(); }
+    if (state.relVisible && byId('rel-scope').value === key) { loadReliability(); }
+  }
+
+  /* ---------- Chế độ xem: Dự báo hoặc Lịch sử ---------- */
+  function showView(v) {
+    state.view = v;
+    ['forecast', 'history'].forEach(function (name) {
+      byId('view-' + name).hidden = name !== v;
+      byId('tab-' + name).setAttribute('aria-selected', name === v ? 'true' : 'false');
+    });
+    if (v === 'history') {
+      state.historyVisible = true;
+      if (state.selected && state.historyFor !== state.selected) { loadHistory(); }
+      else if (lastHistoryRows && lastHistoryRows.length) { drawHistory(lastHistoryRows); }
+    }
+  }
+  ['forecast', 'history'].forEach(function (name) {
+    byId('tab-' + name).addEventListener('click', function () { showView(name); });
+  });
+
+  /* ---------- Dự báo ---------- */
+  function validPred(b) {
+    if (!b || !Array.isArray(b.outlook) || b.outlook.length !== 3) { return false; }
+    return b.outlook.every(function (o) { return o && isNum(o.p_rain) && typeof o.date === 'string'; });
+  }
+  function loadPrediction(key, force) {
+    if (!force && state.preds[key]) { return Promise.resolve(state.preds[key]); }
+    if (state.pending[key]) { return state.pending[key]; }
+    var p = api('/api/predict?station=' + encodeURIComponent(key)).then(function (b) {
+      if (!validPred(b)) { throw shapeError(); }
+      state.preds[key] = b;
+      delete state.failed[key];
+      updateDot(key);
+      return b;
+    });
+    state.pending[key] = p;
+    var cleanup = function () { delete state.pending[key]; };
+    p.then(cleanup, function (e) { cleanup(); if (!state.preds[key]) { state.failed[key] = true; updateDot(key); } });
+    return p;
+  }
+
+  function loadSelected(force) {
+    var key = state.selected;
+    var box = byId('outlook-cards');
+    hideError(byId('outlook-error'));
+    if (force || !state.preds[key]) {
+      skeleton(box, 3, 'tall');
+      skeleton(byId('why-chart'), 4);
+      byId('refresh-btn').disabled = true;
+    }
+    loadPrediction(key, force).then(function (pred) {
+      if (state.selected !== key) { return; }
+      setServerDown(false);
+      renderSelected(pred);
+    }, function (e) {
+      if (state.selected !== key) { return; }
+      if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) { setServerDown(true); }
+      clear(box);
+      clear(byId('why-chart'));
+      byId('why-head').textContent = 'Vì sao';
+      byId('why-chart').appendChild(el('p', { 'class': 'muted', text: 'Chưa có dữ liệu' }));
+      showError(byId('outlook-error'), e, function () { loadSelected(true); });
+    }).then(function () {
+      byId('refresh-btn').disabled = false;
+      startQueue();
+    });
+  }
+
+  function renderSelected(pred) {
+    renderSource(pred);
+    renderCards(pred);
+    renderWhy();
+    initWhatif(pred);
+    renderUmbrella();
+    renderNotes(pred);
+    renderServerInfo();
+  }
+
+  function probBar(p, clim, label) {
+    var bar = el('div', { 'class': 'bar', role: 'img', 'aria-label': label });
+    var fill = el('div', { 'class': 'fill' });
+    fill.style.width = (clampNum(isNum(p) ? p : 0, 0, 1) * 100).toFixed(1) + '%';
+    bar.appendChild(fill);
+    if (isNum(clim)) {
+      var tick = el('div', { 'class': 'tick', title: 'Trung bình nhiều năm: ' + pct(clim) });
+      tick.style.left = 'calc(' + (clampNum(clim, 0, 1) * 100).toFixed(1) + '% - 1px)';
+      bar.appendChild(tick);
+    }
+    return bar;
+  }
+
+  function verdictBadge(v) {
+    var known = Object.prototype.hasOwnProperty.call(VERDICT_LABELS, v);
+    return el('span', { 'class': 'badge ' + (known ? v : 'chua_ro'), text: known ? VERDICT_LABELS[v] : 'Chưa rõ' });
+  }
+
+  function pickDay(h) {
+    state.horizon = h;
+    Array.prototype.forEach.call(byId('outlook-cards').querySelectorAll('.day'), function (c) {
+      var on = +c.getAttribute('data-h') === h;
+      c.className = 'day' + (on ? ' sel' : '');
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderWhy();
+    showWhatifBase();
+    if (whatifOverrides()) { scheduleWhatif(); }
+  }
+
+  function renderCards(pred) {
+    var box = byId('outlook-cards');
+    clear(box);
+    pred.outlook.forEach(function (o, i) {
+      var h = i + 1;
+      var rel = relLabel(o.date);
+      var on = h === state.horizon;
+      var card = el('article', { 'class': 'day' + (on ? ' sel' : ''), role: 'button', tabindex: '0', 'data-h': h,
+        'aria-pressed': on ? 'true' : 'false', 'aria-label': dayName(o.date) + ' ' + shortDate(o.date) + ': ' + pct(o.p_rain) });
+      card.appendChild(el('div', { 'class': 'day-head' }, [
+        el('span', { 'class': 'rel', text: dayName(o.date) }),
+        el('span', { 'class': 'date', text: (rel ? weekday(o.date) + ' ' : '') + shortDate(o.date) })
+      ]));
+      card.appendChild(el('div', { 'class': 'big', text: pct(o.p_rain) }));
+      card.appendChild(probBar(o.p_rain, o.climatology,
+        'Khả năng mưa ' + pct(o.p_rain) + (isNum(o.climatology) ? ', trung bình nhiều năm ' + pct(o.climatology) : '')));
+      card.appendChild(el('div', { 'class': 'mini' }, [
+        el('span', { title: 'Từ 10 mm', text: 'Mưa vừa ' }, [el('b', { text: pct(o.p_moderate) })]),
+        el('span', { title: 'Từ 25 mm', text: 'Mưa to ' }, [el('b', { text: pct(o.p_heavy) })])
+      ]));
+      card.appendChild(el('div', { 'class': 'foot' }, [verdictBadge(o.verdict), el('span', { 'class': 'umb', 'data-umb': '1' })]));
+      if (isNum(o.nwp_mm)) {
+        card.appendChild(el('div', { 'class': 'nwp', title: 'Dự báo số trị của Open-Meteo', text: 'Open-Meteo ' + mm(o.nwp_mm) }));
+      }
+      card.addEventListener('click', function () { pickDay(h); });
+      card.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickDay(h); }
+      });
+      box.appendChild(card);
+    });
+  }
+
+  function renderNotes(pred) {
+    var wl = byId('outlook-warnings');
+    clear(wl);
+    var list = Array.isArray(pred.warnings) ? pred.warnings : [];
+    list.forEach(function (w) { if (typeof w === 'string' && w) { wl.appendChild(el('li', { text: w })); } });
+    if (!list.length) { wl.appendChild(el('li', { 'class': 'muted', text: 'Không có' })); }
+  }
+
+  /* ---------- Vì sao ---------- */
+  function renderWhy() {
+    var box = byId('why-chart'), head = byId('why-head');
+    clear(box);
+    var pred = state.preds[state.selected];
+    if (!pred) { head.textContent = 'Vì sao'; return; }
+    var o = pred.outlook[state.horizon - 1];
+    var name = dayName(o.date);
+    head.textContent = 'Vì sao ' + (relLabel(o.date) ? name.toLowerCase() : name) + ' ' + pct(o.p_rain) + '?';
+    var items = Array.isArray(o.explain) ? o.explain.filter(function (it) { return it && isNum(it.contribution) && it.feature !== 'bias'; }) : [];
+    if (!items.length) {
+      box.appendChild(el('p', { 'class': 'muted', text: 'Chưa có giải thích cho ngày này' }));
+      return;
+    }
+    var maxAbs = items.reduce(function (m, it) { return Math.max(m, Math.abs(it.contribution)); }, 0) || 1;
+    items.forEach(function (it) {
+      var nm = String(it.label || it.feature);
+      var w = Math.abs(it.contribution) / maxAbs * 50;
+      var bar = el('div', { 'class': 'div-bar ' + (it.contribution >= 0 ? 'pos' : 'neg') });
+      bar.style.width = w.toFixed(2) + '%';
+      bar.style.left = (it.contribution >= 0 ? 50 : 50 - w).toFixed(2) + '%';
+      var track = el('div', { 'class': 'div-track', role: 'img', title: signed(it.contribution),
+        'aria-label': nm + (it.contribution >= 0 ? ': mưa nhiều hơn' : ': ít mưa hơn') }, [bar]);
+      box.appendChild(el('div', { 'class': 'div-row' }, [
+        el('span', { 'class': 'lbl' }, [el('span', { text: nm }), el('span', { 'class': 'val', text: fmtFeature(it.feature, it.value) })]),
+        track
+      ]));
+    });
+  }
+
+  /* ---------- Thử đổi số liệu ---------- */
+  var SLIDERS = [
+    { feature: 'rh', input: byId('whatif-rh'), out: byId('whatif-rh-out') },
+    { feature: 'cloud', input: byId('whatif-cloud'), out: byId('whatif-cloud-out') },
+    { feature: 'p', input: byId('whatif-p'), out: byId('whatif-p-out') },
+    { feature: 'rain_mm', input: byId('whatif-rain'), out: byId('whatif-rain-out') }
+  ];
+  function sliderText(sl) { sl.out.textContent = fmtFeature(sl.feature, Number(sl.input.value)); }
+
+  function initWhatif(pred) {
+    var f = pred.features || {};
+    state.whatifInit = {};
+    state.whatifSeq++;
+    clearTimeout(state.whatifTimer);
+    hideError(byId('whatif-error'));
+    SLIDERS.forEach(function (sl) {
+      var v = f[sl.feature];
+      var ok = isNum(v);
+      if (sl.feature === 'p') {
+        sl.input.min = ok ? (v - 20).toFixed(1) : '990';
+        sl.input.max = ok ? (v + 20).toFixed(1) : '1030';
+      }
+      var lo = Number(sl.input.min), hi = Number(sl.input.max);
+      sl.input.value = String(ok ? clampNum(v, lo, hi) : lo);
+      state.whatifInit[sl.feature] = Number(sl.input.value);
+      sl.input.disabled = !ok;
+      sliderText(sl);
+    });
+    byId('whatif-reset').disabled = false;
+    showWhatifBase();
+  }
+  function whatifOverrides() {
+    var ov = {}, n = 0;
+    SLIDERS.forEach(function (sl) {
+      if (sl.input.disabled) { return; }
+      var v = Number(sl.input.value);
+      if (Math.abs(v - state.whatifInit[sl.feature]) > 1e-9) { ov[sl.feature] = Math.round(v * 10) / 10; n++; }
+    });
+    return n ? ov : null;
+  }
+  function compareBlock(title, value) {
+    return el('div', null, [el('div', { 'class': 'small muted', text: title }), el('div', { 'class': 'big', text: value })]);
+  }
+  function showWhatifBase(newRes) {
+    var box = byId('whatif-result');
+    clear(box);
+    var pred = state.preds[state.selected];
+    if (!pred) { return; }
+    var o = pred.outlook[state.horizon - 1];
+    box.appendChild(el('span', { 'class': 'cap', text: dayName(o.date) }));
+    box.appendChild(compareBlock('Ban đầu', pct(o.p_rain)));
+    if (newRes === 'loading') {
+      box.appendChild(compareBlock('Sau khi đổi', '...'));
+    } else if (newRes) {
+      var diff = Math.round(newRes.p_rain * 100) - Math.round(o.p_rain * 100);
+      box.appendChild(compareBlock('Sau khi đổi', pct(newRes.p_rain)));
+      box.appendChild(el('span', { 'class': 'delta' + (diff > 0 ? ' up' : ''),
+        text: diff === 0 ? 'Không đổi' : (diff > 0 ? 'Tăng ' : 'Giảm ') + Math.abs(diff) + ' điểm' }));
+    }
+  }
+  function scheduleWhatif() {
+    clearTimeout(state.whatifTimer);
+    state.whatifTimer = setTimeout(runWhatif, 250);
+  }
+  function runWhatif() {
+    var ov = whatifOverrides();
+    var key = state.selected, h = state.horizon;
+    var seq = ++state.whatifSeq;
+    hideError(byId('whatif-error'));
+    if (!ov) { showWhatifBase(); return; }
+    showWhatifBase('loading');
+    api('/api/whatif', { station: key, horizon: h, overrides: ov }).then(function (r) {
+      if (seq !== state.whatifSeq) { return; }
+      if (!r || !isNum(r.p_rain)) { throw shapeError(); }
+      showWhatifBase(r);
+    }).catch(function (e) {
+      if (seq !== state.whatifSeq) { return; }
+      showWhatifBase();
+      showError(byId('whatif-error'), e, runWhatif);
+    });
+  }
+  SLIDERS.forEach(function (sl) {
+    sl.input.addEventListener('input', function () { sliderText(sl); scheduleWhatif(); });
+  });
+  byId('whatif-reset').addEventListener('click', function () {
+    var pred = state.preds[state.selected];
+    if (pred) { initWhatif(pred); }
+  });
+
+  /* ---------- Mang ô: ngưỡng chi phí, hiện trên từng thẻ ngày ---------- */
+  function renderUmbrella() {
+    var k = Number(byId('umbrella-k').value);
+    var threshold = 1 / (1 + k);
+    byId('umbrella-k-out').textContent = 'Mang ô từ ' + pct(threshold);
+    var pred = state.preds[state.selected];
+    if (!pred) { return; }
+    Array.prototype.forEach.call(byId('outlook-cards').querySelectorAll('.day'), function (c, i) {
+      var o = pred.outlook[i];
+      var node = c.querySelector('[data-umb]');
+      if (!o || !node) { return; }
+      var yes = o.p_rain >= threshold;
+      node.className = 'umb ' + (yes ? 'yes' : 'no');
+      node.textContent = yes ? 'Mang ô' : 'Không cần ô';
+    });
+  }
+  byId('umbrella-k').addEventListener('input', renderUmbrella);
+
+  /* ---------- Nạp dần dự báo các trạm khác (tối đa 3 yêu cầu cùng lúc) ---------- */
+  function startQueue() {
+    if (state.queueStarted) { return; }
+    state.queueStarted = true;
+    state.queue = state.stations.map(function (s) { return s.key; }).filter(function (k) { return k !== state.selected; });
+    pump();
+  }
+  function progressText() {
+    var p = byId('map-progress');
+    p.textContent = 'Tạm dừng nạp';
+    p.hidden = !state.queuePaused;
+    byId('map-resume').hidden = !state.queuePaused;
+  }
+  function runOne(k) {
+    state.active++;
+    loadPrediction(k, false).then(null, function (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        state.queuePaused = true;
+        delete state.failed[k];
+        updateDot(k);
+        state.queue.unshift(k);
+      }
+    }).then(function () { state.active--; pump(); });
+  }
+  function pump() {
+    while (!state.queuePaused && state.active < MAX_PARALLEL && state.queue.length) {
+      var k = state.queue.shift();
+      if (!state.preds[k]) { runOne(k); }
+    }
+    progressText();
+  }
+  byId('map-resume').addEventListener('click', function () { state.queuePaused = false; pump(); });
+
+  /* ---------- Lịch sử ---------- */
+  function setupHistoryInputs(s) {
+    var start = byId('history-start'), end = byId('history-end'), rd = byId('replay-date');
+    var first = s.gauge_first || '', last = s.gauge_last || '';
+    [start, end, rd].forEach(function (inp) { inp.min = first; inp.max = last; });
+    if (last) {
+      end.value = last;
+      start.value = addDays(last, -89);
+      if (first && start.value < first) { start.value = first; }
+      rd.value = addDays(last, -30) >= first ? addDays(last, -30) : first;
+    }
+    syncHistoryLimits();
+    byId('history-load').disabled = false;
+    byId('replay-btn').disabled = false;
+  }
+  function syncHistoryLimits() {
+    var start = byId('history-start'), end = byId('history-end');
+    var s = state.byKey[state.selected];
+    if (!s || !start.value) { return; }
+    end.min = start.value;
+    var cap = addDays(start.value, HISTORY_MAX_DAYS - 1);
+    end.max = (s.gauge_last && s.gauge_last < cap) ? s.gauge_last : cap;
+  }
+  byId('history-start').addEventListener('change', syncHistoryLimits);
+
+  function historyRangeProblem(a, b) {
+    if (!parseDay(a) || !parseDay(b)) { return 'Chọn đủ hai ngày'; }
+    var n = diffDays(a, b);
+    if (n < 0) { return 'Ngày kết thúc phải sau ngày bắt đầu'; }
+    if (n + 1 > HISTORY_MAX_DAYS) { return 'Tối đa 400 ngày'; }
+    return null;
+  }
+
+  function loadHistory() {
+    var key = state.selected;
+    if (!key) { return; }
+    var a = byId('history-start').value, b = byId('history-end').value;
+    var errBox = byId('history-error');
+    hideError(errBox);
+    var prob = historyRangeProblem(a, b);
+    if (prob) {
+      errBox.hidden = false;
+      errBox.appendChild(el('p', { text: prob }));
+      return;
+    }
+    state.historyFor = key;
+    skeleton(byId('history-chart'), 1, 'tall');
+    clear(byId('history-summary')); clear(byId('history-table'));
+    var path = '/api/history?station=' + encodeURIComponent(key) + '&start=' + encodeURIComponent(a) + '&end=' + encodeURIComponent(b);
+    api(path).then(function (r) {
+      if (state.selected !== key) { return; }
+      if (!r || !Array.isArray(r.rows)) { throw shapeError(); }
+      drawHistory(r.rows);
+      renderHistorySummary(r);
+    }).catch(function (e) {
+      if (state.selected !== key) { return; }
+      clear(byId('history-chart')); clear(byId('history-table'));
+      showError(errBox, e, loadHistory);
+    });
+  }
+  byId('history-load').addEventListener('click', loadHistory);
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (state.view === 'history' && lastHistoryRows && lastHistoryRows.length) { drawHistory(lastHistoryRows); }
+    }, 200);
+  });
+
+  var lastHistoryRows = null;
+  function drawHistory(rows) {
+    var box = byId('history-chart'), tbox = byId('history-table');
+    lastHistoryRows = rows;
+    clear(box); clear(tbox);
+    if (!rows.length) {
+      box.appendChild(el('p', { 'class': 'muted', text: 'Không có số liệu trong khoảng này' }));
+      return;
+    }
+    var W = Math.round(clampNum(box.clientWidth || 760, 300, 1100)), H = W < 520 ? 240 : 292;
+    var ml = 44, mr = 44, mt = 24, mb = 34;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var maxMm = 10;
+    rows.forEach(function (r) {
+      if (isNum(r.gauge_mm)) { maxMm = Math.max(maxMm, r.gauge_mm); }
+      if (isNum(r.nwp_d1_mm)) { maxMm = Math.max(maxMm, r.nwp_d1_mm); }
+    });
+    maxMm = Math.ceil(maxMm / 10) * 10;
+    var n = rows.length, band = iw / n;
+    function xAt(i) { return ml + band * (i + 0.5); }
+    function yMm(v) { return mt + ih - v / maxMm * ih; }
+    function yP(p) { return mt + ih - p * ih; }
+    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': 'Biểu đồ ' + n + ' ngày từ ' + rows[0].date + ' đến ' + rows[n - 1].date });
+    root.appendChild(svg('line', { 'class': 'axis', x1: ml, y1: mt + ih, x2: ml + iw, y2: mt + ih }));
+    [0, 0.5, 1].forEach(function (f) {
+      var y = mt + ih - f * ih;
+      root.appendChild(svg('line', { 'class': 'axis', x1: ml, y1: y, x2: ml + iw, y2: y, 'stroke-dasharray': f ? '2 4' : null }));
+      root.appendChild(svg('text', { 'class': 'axis-text', x: ml - 6, y: y + 4, 'text-anchor': 'end', text: String(Math.round(maxMm * f)) }));
+      root.appendChild(svg('text', { 'class': 'axis-text', x: ml + iw + 6, y: y + 4, 'text-anchor': 'start', text: Math.round(f * 100) + '%' }));
+    });
+    root.appendChild(svg('text', { 'class': 'axis-text', x: ml - 6, y: 11, 'text-anchor': 'end', text: 'mm' }));
+    root.appendChild(svg('text', { 'class': 'axis-text', x: ml + iw + 6, y: 11, 'text-anchor': 'start', text: '%' }));
+    var bw = Math.max(1, band * 0.7);
+    rows.forEach(function (r, i) {
+      var tip = r.date + ': ' + (isNum(r.gauge_mm) ? 'đo ' + mm(r.gauge_mm) : 'không có số đo') +
+        ', mô hình ' + pct(r.p_rain) + (isNum(r.nwp_d1_mm) ? ', số trị ' + mm(r.nwp_d1_mm) : '');
+      if (isNum(r.gauge_mm)) {
+        var hgt = Math.max(0.5, r.gauge_mm / maxMm * ih);
+        root.appendChild(svg('rect', { 'class': 'gauge-bar', x: (xAt(i) - bw / 2).toFixed(2), y: (mt + ih - hgt).toFixed(2),
+          width: bw.toFixed(2), height: hgt.toFixed(2) }, [svg('title', { text: tip })]));
+      } else {
+        root.appendChild(svg('line', { 'class': 'gauge-miss', x1: xAt(i).toFixed(2), y1: mt + ih + 3, x2: xAt(i).toFixed(2), y2: mt + ih + 8 },
+          [svg('title', { text: tip })]));
+      }
+    });
+    var d = '', pen = false;
+    rows.forEach(function (r, i) {
+      if (isNum(r.p_rain)) { d += (pen ? 'L' : 'M') + xAt(i).toFixed(2) + ',' + yP(clampNum(r.p_rain, 0, 1)).toFixed(2); pen = true; }
+      else { pen = false; }
+    });
+    if (d) { root.appendChild(svg('path', { 'class': 'p-line', d: d })); }
+    rows.forEach(function (r, i) {
+      if (isNum(r.nwp_d1_mm)) {
+        root.appendChild(svg('circle', { 'class': 'nwp-mark', cx: xAt(i).toFixed(2), cy: yMm(r.nwp_d1_mm).toFixed(2), r: 3 },
+          [svg('title', { text: r.date + ': dự báo số trị ' + mm(r.nwp_d1_mm) })]));
+      }
+    });
+    [0, Math.floor((n - 1) / 2), n - 1].filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (i, j, arr) {
+      var anchor = arr.length > 1 && j === 0 ? 'start' : (j === arr.length - 1 && arr.length > 1 ? 'end' : 'middle');
+      root.appendChild(svg('text', { 'class': 'axis-text', x: xAt(i).toFixed(2), y: H - 10, 'text-anchor': anchor, text: rows[i].date }));
+    });
+    box.appendChild(root);
+    var tbody = el('tbody');
+    rows.forEach(function (r) {
+      tbody.appendChild(el('tr', null, [el('td', { text: r.date }), el('td', { text: isNum(r.gauge_mm) ? mm(r.gauge_mm) : 'không có' }),
+        el('td', { text: pct(r.p_rain) }), el('td', { text: isNum(r.nwp_d1_mm) ? mm(r.nwp_d1_mm) : 'không có' })]));
+    });
+    tbox.appendChild(el('details', null, [el('summary', { text: 'Xem bảng số liệu' }),
+      el('div', { 'class': 'tbl-wrap' }, [el('table', null, [
+        el('thead', null, [el('tr', null, [el('th', { text: 'Ngày' }), el('th', { text: 'Mưa đo' }), el('th', { text: 'Xác suất mô hình' }), el('th', { text: 'Số trị' })])]),
+        tbody])])]));
+  }
+
+  function stat(value, label) { return el('span', null, [el('b', { text: value }), ' ' + label]); }
+  function renderHistorySummary(r) {
+    var box = byId('history-summary');
+    clear(box);
+    var s = r.summary;
+    if (!s || typeof s !== 'object') { return; }
+    if (isNum(s.n_rows)) { box.appendChild(stat(String(s.n_rows), 'Số ngày')); }
+    if (isNum(s.rain_days_observed)) { box.appendChild(stat(String(s.rain_days_observed), 'Ngày có mưa')); }
+    if (isNum(s.brier)) { box.appendChild(stat(s.brier.toFixed(3), 'Điểm Brier')); }
+    if (isNum(s.in_sample_days) && s.in_sample_days > 0) { box.appendChild(el('span', { 'class': 'note-chip', text: 'Gồm ngày đã dùng khi huấn luyện' })); }
+  }
+
+  /* ---------- Xem lại một ngày ---------- */
+  function loadReplay() {
+    var key = state.selected, day = byId('replay-date').value;
+    var box = byId('replay-result'), errBox = byId('replay-error');
+    hideError(errBox);
+    byId('replay-flag').hidden = true;
+    if (!key) { return; }
+    if (!parseDay(day)) {
+      errBox.hidden = false;
+      errBox.appendChild(el('p', { text: 'Chọn một ngày gốc' }));
+      return;
+    }
+    skeleton(box, 2);
+    api('/api/predict?station=' + encodeURIComponent(key) + '&date=' + encodeURIComponent(day)).then(function (pred) {
+      if (state.selected !== key) { return; }
+      if (!validPred(pred)) { throw shapeError(); }
+      renderReplay(pred);
+    }).catch(function (e) {
+      if (state.selected !== key) { return; }
+      clear(box);
+      showError(errBox, e, loadReplay);
+    });
+  }
+  byId('replay-btn').addEventListener('click', loadReplay);
+
+  function renderReplay(pred) {
+    var box = byId('replay-result');
+    clear(box);
+    byId('replay-flag').hidden = pred.in_sample !== true;
+    var obs = {};
+    (Array.isArray(pred.observed) ? pred.observed : []).forEach(function (o) { if (o && o.date) { obs[o.date] = o.gauge_mm; } });
+    var grid = el('div', { 'class': 'replay' });
+    pred.outlook.forEach(function (o) {
+      var g = obs[o.date];
+      var obsText, judge = null, jcls = '';
+      if (isNum(g)) {
+        var wet = g >= 1;
+        obsText = 'Đo được ' + mm(g);
+        if (o.verdict === 'chua_ro') { judge = 'Chưa rõ'; }
+        else if ((o.verdict === 'nhieu_kha_nang') === wet) { judge = 'Đúng'; jcls = ' ok'; }
+        else { judge = 'Sai'; jcls = ' bad'; }
+      } else {
+        obsText = 'Không có số đo';
+      }
+      grid.appendChild(el('div', { 'class': 'day' }, [
+        el('div', { 'class': 'day-head' }, [el('span', { 'class': 'rel', text: weekday(o.date) }), el('span', { 'class': 'date', text: shortDate(o.date) })]),
+        el('div', { 'class': 'big', text: pct(o.p_rain) }),
+        probBar(o.p_rain, o.climatology, 'Khả năng mưa ' + pct(o.p_rain)),
+        el('div', { 'class': 'foot' }, [verdictBadge(o.verdict), judge ? el('span', { 'class': 'judge' + jcls, text: judge }) : null]),
+        el('div', { 'class': 'small', text: obsText })
+      ]));
+    });
+    box.appendChild(grid);
+  }
+
+  /* ---------- Độ tin cậy (phụ lục) ---------- */
+  function loadReliability() {
+    var scope = byId('rel-scope').value || 'all';
+    var h = byId('rel-horizon').value || '1';
+    var errBox = byId('rel-error');
+    hideError(errBox);
+    state.relFor = scope + '|' + h;
+    skeleton(byId('rel-chart'), 1, 'tall');
+    api('/api/reliability?station=' + encodeURIComponent(scope) + '&horizon=' + encodeURIComponent(h)).then(function (r) {
+      if (state.relFor !== scope + '|' + h) { return; }
+      if (!r || !Array.isArray(r.bins)) { throw shapeError(); }
+      drawReliability(r.bins, scope, h);
+    }).catch(function (e) {
+      if (state.relFor !== scope + '|' + h) { return; }
+      clear(byId('rel-chart'));
+      showError(errBox, e, loadReliability);
+    });
+  }
+  byId('rel-scope').addEventListener('change', loadReliability);
+  byId('rel-horizon').addEventListener('change', loadReliability);
+
+  function drawReliability(bins, scope, h) {
+    var box = byId('rel-chart');
+    clear(box);
+    var pts = bins.filter(function (b) { return b && isNum(b.p_mean) && isNum(b.obs_rate); });
+    if (!pts.length) {
+      box.appendChild(el('p', { 'class': 'muted', text: 'Chưa có số liệu' }));
+      return;
+    }
+    var S = 340, m = 44, iw = S - m - 24;
+    function X(p) { return m + p * iw; }
+    function Y(p) { return 12 + iw - p * iw; }
+    var maxN = pts.reduce(function (a, b) { return Math.max(a, isNum(b.n) ? b.n : 0); }, 1);
+    var scopeName = scope === 'all' ? 'tất cả trạm' : (state.byKey[scope] ? state.byKey[scope].name : scope);
+    var root = svg('svg', { viewBox: '0 0 ' + S + ' ' + (S + 6), role: 'img',
+      'aria-label': 'Độ tin cậy, ' + scopeName + ', ngày dự báo thứ ' + h });
+    root.appendChild(svg('rect', { x: X(0), y: Y(1), width: iw, height: iw, fill: 'none', 'class': 'axis' }));
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      root.appendChild(svg('text', { 'class': 'axis-text', x: X(f), y: Y(0) + 14, 'text-anchor': 'middle', text: Math.round(f * 100) + '%' }));
+      root.appendChild(svg('text', { 'class': 'axis-text', x: X(0) - 6, y: Y(f) + 4, 'text-anchor': 'end', text: Math.round(f * 100) + '%' }));
+    });
+    root.appendChild(svg('line', { 'class': 'diag', x1: X(0), y1: Y(0), x2: X(1), y2: Y(1) }));
+    root.appendChild(svg('text', { 'class': 'axis-text', x: X(0.5), y: S + 4, 'text-anchor': 'middle', text: 'Xác suất dự báo' }));
+    root.appendChild(svg('text', { 'class': 'axis-text', x: 10, y: Y(0.5), 'text-anchor': 'middle',
+      transform: 'rotate(-90 10 ' + Y(0.5).toFixed(1) + ')', text: 'Tỷ lệ có mưa thực tế' }));
+    var sorted = pts.slice().sort(function (a, b) { return a.p_mean - b.p_mean; });
+    root.appendChild(svg('path', { 'class': 'rel-line', d: sorted.map(function (b, i) {
+      return (i ? 'L' : 'M') + X(clampNum(b.p_mean, 0, 1)).toFixed(1) + ',' + Y(clampNum(b.obs_rate, 0, 1)).toFixed(1);
+    }).join('') }));
+    sorted.forEach(function (b) {
+      var r = 3 + 6 * Math.sqrt((isNum(b.n) ? b.n : 0) / maxN);
+      root.appendChild(svg('circle', { 'class': 'rel-pt', cx: X(clampNum(b.p_mean, 0, 1)).toFixed(1), cy: Y(clampNum(b.obs_rate, 0, 1)).toFixed(1), r: r.toFixed(1) },
+        [svg('title', { text: 'Dự báo ' + pct(b.p_mean) + ', thực tế ' + pct(b.obs_rate) + ', ' + (isNum(b.n) ? b.n : '?') + ' ngày' })]));
+    });
+    box.appendChild(root);
+    var tbody = el('tbody');
+    sorted.forEach(function (b) {
+      tbody.appendChild(el('tr', null, [el('td', { text: pct(b.p_mean) }), el('td', { text: pct(b.obs_rate) }), el('td', { text: isNum(b.n) ? String(b.n) : '' })]));
+    });
+    box.appendChild(el('details', null, [el('summary', { text: 'Xem bảng số liệu' }), el('div', { 'class': 'tbl-wrap' }, [el('table', null, [
+      el('thead', null, [el('tr', null, [el('th', { text: 'Xác suất dự báo' }), el('th', { text: 'Tỷ lệ có mưa' }), el('th', { text: 'Số ngày' })])]), tbody])])]));
+  }
+
+  /* ---------- Về mô hình (phụ lục) ---------- */
+  function isScalar(v) { return v === null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean'; }
+  function scalarText(v) { return v === null ? 'không có' : String(v); }
+  function isPlainObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function scalarRecord(v) { return isPlainObj(v) && Object.keys(v).every(function (k) { return isScalar(v[k]); }); }
+
+  /* Hiển thị một giá trị JSON bất kỳ, số giữ nguyên như máy chủ gửi (String(v)), không làm tròn. */
+  function renderValue(v, depth, labels) {
+    if (isScalar(v)) { return el('span', { text: scalarText(v) }); }
+    if (depth > 5) { return el('code', { text: JSON.stringify(v) }); }
+    if (Array.isArray(v)) {
+      if (v.every(isScalar)) { return el('span', { text: v.map(scalarText).join(', ') }); }
+      if (v.every(scalarRecord)) { return recordTable(v.map(function (r, i) { return [String(i + 1), r]; })); }
+      return el('ol', null, v.map(function (x) { return el('li', null, [renderValue(x, depth + 1, labels)]); }));
+    }
+    var keys = Object.keys(v);
+    if (!keys.length) { return el('span', { 'class': 'muted', text: 'trống' }); }
+    if (keys.length > 1 && keys.every(function (k) { return scalarRecord(v[k]) && Object.keys(v[k]).length; })) {
+      return recordTable(keys.map(function (k) { return [k, v[k]]; }));
+    }
+    var dl = el('dl', { 'class': 'kv' });
+    keys.forEach(function (k) {
+      dl.appendChild(el('dt', { text: labels && labels[k] ? labels[k] : k }));
+      dl.appendChild(el('dd', null, [renderValue(v[k], depth + 1, labels)]));
+    });
+    return dl;
+  }
+  function recordTable(pairs) {
+    var cols = [];
+    pairs.forEach(function (p) { Object.keys(p[1]).forEach(function (c) { if (cols.indexOf(c) < 0) { cols.push(c); } }); });
+    var head = el('tr', null, [el('th', { text: '' })].concat(cols.map(function (c) { return el('th', { text: c }); })));
+    var body = el('tbody', null, pairs.map(function (p) {
+      return el('tr', null, [el('th', { text: p[0] })].concat(cols.map(function (c) {
+        return el('td', { text: Object.prototype.hasOwnProperty.call(p[1], c) ? scalarText(p[1][c]) : '' });
+      })));
+    }));
+    return el('div', { 'class': 'tbl-wrap' }, [el('table', null, [el('thead', null, [head]), body])]);
+  }
+
+  var MODEL_NAMES = { climatology: 'Khí hậu chung', persistence: 'Persistence', markov: 'Markov', lr: 'Hồi quy logistic',
+    mlp: 'Mạng nơ-ron', gbm: 'Gradient boosting' };
+  function f3(v) { return isNum(v) ? v.toFixed(3) : ''; }
+  function ciText(c) { return Array.isArray(c) && isNum(c[0]) && isNum(c[1]) ? '[' + f3(c[0]) + '; ' + f3(c[1]) + ']' : ''; }
+  function simpleTable(head, rows) {
+    return el('div', { 'class': 'tbl-wrap' }, [el('table', null, [
+      el('thead', null, [el('tr', null, head.map(function (h) { return el('th', { text: h }); }))]),
+      el('tbody', null, rows.map(function (r) { return el('tr', null, r.map(function (c) { return el('td', { text: c }); })); }))])]);
+  }
+  /* Bản dễ đọc của số đo (làm tròn 3 chữ số); số đầy đủ như máy chủ gửi nằm trong mục thu gọn bên dưới. */
+  function renderMeasured(ms) {
+    var wrap = el('div');
+    var mh = ms.mo_hinh;
+    if (isPlainObj(mh) && Object.keys(mh).length && Object.keys(mh).every(function (k) { return isPlainObj(mh[k]) && isNum(mh[k].auroc); })) {
+      wrap.appendChild(simpleTable(['Mô hình', 'AUROC', 'Brier', 'Brier skill', 'ECE'], Object.keys(mh).map(function (k) {
+        return [MODEL_NAMES[k] || k, f3(mh[k].auroc), f3(mh[k].brier), f3(mh[k].brier_skill), f3(mh[k].ece)];
+      })));
+    }
+    var th = ms.theo_horizon;
+    if (Array.isArray(th) && th.length && th.every(function (r) { return isPlainObj(r) && isNum(r.auroc); })) {
+      wrap.appendChild(el('h3', { text: 'Theo ngày dự báo' }));
+      wrap.appendChild(simpleTable(['Ngày thứ', 'AUROC', 'Brier skill', 'Khoảng tin cậy'], th.map(function (r) {
+        return [String(r.horizon), f3(r.auroc), f3(r.brier_skill), ciText(r.brier_skill_ci)];
+      })));
+    }
+    var nb = ms.so_voi_du_bao_so_tri;
+    if (isPlainObj(nb) && isNum(nb.auroc_mo_hinh) && isNum(nb.auroc_du_bao_so_tri)) {
+      wrap.appendChild(el('h3', { text: 'So với dự báo số trị' }));
+      wrap.appendChild(simpleTable(['Số dòng', 'AUROC mô hình', 'AUROC số trị', 'Hiệu', 'Khoảng tin cậy'], [[
+        String(nb.so_dong), f3(nb.auroc_mo_hinh), f3(nb.auroc_du_bao_so_tri), f3(nb.hieu_auroc), ciText(nb.hieu_auroc_ci)]]));
+    }
+    wrap.appendChild(el('details', null, [el('summary', { text: 'Toàn bộ số đo' }), el('div', { 'class': 'measured' }, [renderValue(ms, 0, null)])]));
+    return wrap;
+  }
+
+  var SOURCE_NAMES = { era5: 'ERA5 qua Open-Meteo' };
+  function loadModel() {
+    var box = byId('model-body'), errBox = byId('model-error');
+    hideError(errBox);
+    skeleton(box, 4);
+    api('/api/model').then(function (m) {
+      if (!m || typeof m !== 'object') { throw shapeError(); }
+      renderModel(m);
+    }).catch(function (e) {
+      clear(box);
+      showError(errBox, e, loadModel);
+    });
+  }
+  function renderModel(m) {
+    var box = byId('model-body');
+    clear(box);
+    var dl = el('dl', { 'class': 'kv' });
+    function row(k, v) { dl.appendChild(el('dt', { text: k })); dl.appendChild(el('dd', null, [v])); }
+    var tp = typeof m.train_period === 'string' ? m.train_period.replace('..', ' đến ') : 'không rõ';
+    row('Giai đoạn huấn luyện', el('span', { text: tp }));
+    row('Nguồn đặc trưng', el('span', { text: SOURCE_NAMES[m.feature_source] || String(m.feature_source) }));
+    row('Nhãn', el('span', { text: 'Mưa đo tại trạm (NOAA GHCN-Daily)' }));
+    if (Array.isArray(m.horizons)) { row('Số ngày dự báo', el('span', { text: m.horizons.join(', ') })); }
+    if (Array.isArray(m.thresholds_mm)) { row('Ngưỡng mưa (mm)', el('span', { text: m.thresholds_mm.map(String).join(', ') })); }
+    if (isPlainObj(m.models)) {
+      var ks = Object.keys(m.models);
+      var kinds = ks.map(function (k) { return String(m.models[k]); }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      row('Mô hình', el('span', { text: kinds.join(', ') }));
+    }
+    box.appendChild(dl);
+    box.appendChild(el('h3', { text: 'Số đo trên tập kiểm tra' }));
+    if (isPlainObj(m.measured) && Object.keys(m.measured).length) {
+      box.appendChild(renderMeasured(m.measured));
+    } else {
+      box.appendChild(el('p', { 'class': 'muted', text: 'Chưa có' }));
+    }
+    if (Array.isArray(m.limits) && m.limits.length) {
+      box.appendChild(el('h3', { text: 'Giới hạn' }));
+      box.appendChild(el('ul', { 'class': 'small' }, m.limits.map(function (t) { return el('li', { text: String(t) }); })));
+    }
+    if (Array.isArray(m.attribution) && m.attribution.length) {
+      box.appendChild(el('h3', { text: 'Nguồn dữ liệu' }));
+      box.appendChild(el('ul', { 'class': 'small' }, m.attribution.map(function (t) { return el('li', { text: String(t) }); })));
+    }
+  }
+
+  /* ---------- Máy chủ (phụ lục và chip trạng thái) ---------- */
+  var serverInfo = { health: null, error: null };
+  function renderServerInfo() {
+    var dl = byId('health-line');
+    clear(dl);
+    function row(k, v) { dl.appendChild(el('dt', { text: k })); dl.appendChild(el('dd', { text: v })); }
+    var pred = state.preds[state.selected];
+    if (serverInfo.health) {
+      row('Trạng thái', String(serverInfo.health.status));
+      row('Phiên bản', String(serverInfo.health.version));
+      row('Số trạm', String(serverInfo.health.stations));
+    } else if (serverInfo.error) {
+      row('Trạng thái', errorMessage(serverInfo.error));
+    }
+    if (pred && isNum(pred.latency_ms)) { row('Thời gian tính', pred.latency_ms.toFixed(1) + ' ms'); }
+  }
+  function loadHealth() {
+    api('/api/health').then(function (hh) {
+      serverInfo.health = hh; serverInfo.error = null;
+      setServerDown(false);
+      renderServerInfo();
+    }, function (e) {
+      serverInfo.error = e;
+      setServerDown(true);
+      renderServerInfo();
+    });
+  }
+
+  /* ---------- Phụ lục: chỉ nạp độ tin cậy khi người dùng cuộn tới ---------- */
+  function whenVisible(node, cb) {
+    if (typeof IntersectionObserver !== 'function') { cb(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); cb(); }
+    }, { rootMargin: '200px' });
+    io.observe(node);
+  }
+  whenVisible(byId('reliability-section'), function () {
+    state.relVisible = true;
+    loadReliability();
+  });
+
+  /* ---------- Khởi động ---------- */
+  updateOnline();
+  drawLegend();
+  renderUmbrella();
+  skeleton(byId('outlook-cards'), 3, 'tall');
+  loadStations();
+  loadModel();
+  loadHealth();
+})();
+</script>
+</body>
+</html>
