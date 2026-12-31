@@ -1,0 +1,964 @@
+{
+ "note": "results/thi_nghiem do thi_nghiem/chay.py sinh; test từ 2022-01-01, nhãn là mưa đo tại trạm",
+ "n_train": 48658,
+ "n_valid": 4206,
+ "n_test": 14036,
+ "with_extra": true,
+ "groups": {
+  "lang_gieng": [
+   "nb_rain_mean",
+   "nb_rain_max",
+   "nb_rain_l1_mean",
+   "nb_rh_mean",
+   "nb_cloud_mean",
+   "nb_dp_mean"
+  ],
+  "vung": [
+   "net_frac_rain",
+   "region_rain_mean"
+  ],
+  "tai_tram": [
+   "x_pmsl",
+   "x_td",
+   "x_dep",
+   "x_rain_h",
+   "x_rad",
+   "x_gust",
+   "x_wu",
+   "x_wv",
+   "x_elev"
+  ],
+  "dau_gio": [
+   "up_rain",
+   "up_dp",
+   "pmsl_grad",
+   "nb_dpm_mean"
+  ],
+  "toan_mang": [
+   "r_ha-noi",
+   "dp_ha-noi",
+   "r_hai-phong",
+   "dp_hai-phong",
+   "r_lang-son",
+   "dp_lang-son",
+   "r_cao-bang",
+   "dp_cao-bang",
+   "r_son-la",
+   "dp_son-la",
+   "r_thanh-hoa",
+   "dp_thanh-hoa",
+   "r_vinh",
+   "dp_vinh",
+   "r_dong-hoi",
+   "dp_dong-hoi",
+   "r_da-nang",
+   "dp_da-nang",
+   "r_quy-nhon",
+   "dp_quy-nhon",
+   "r_nha-trang",
+   "dp_nha-trang",
+   "r_phan-thiet",
+   "dp_phan-thiet",
+   "r_phu-quoc",
+   "dp_phu-quoc",
+   "r_ca-mau",
+   "dp_ca-mau"
+  ]
+ },
+ "near": {
+  "ha-noi": [
+   "hai-phong",
+   "thanh-hoa",
+   "lang-son"
+  ],
+  "hai-phong": [
+   "ha-noi",
+   "lang-son",
+   "thanh-hoa"
+  ],
+  "lang-son": [
+   "cao-bang",
+   "hai-phong",
+   "ha-noi"
+  ],
+  "cao-bang": [
+   "lang-son",
+   "ha-noi",
+   "hai-phong"
+  ],
+  "son-la": [
+   "ha-noi",
+   "thanh-hoa",
+   "cao-bang"
+  ],
+  "thanh-hoa": [
+   "vinh",
+   "ha-noi",
+   "hai-phong"
+  ],
+  "vinh": [
+   "thanh-hoa",
+   "dong-hoi",
+   "ha-noi"
+  ],
+  "dong-hoi": [
+   "vinh",
+   "da-nang",
+   "thanh-hoa"
+  ],
+  "da-nang": [
+   "dong-hoi",
+   "quy-nhon",
+   "vinh"
+  ],
+  "quy-nhon": [
+   "nha-trang",
+   "da-nang",
+   "phan-thiet"
+  ],
+  "nha-trang": [
+   "quy-nhon",
+   "phan-thiet",
+   "da-nang"
+  ],
+  "phan-thiet": [
+   "nha-trang",
+   "quy-nhon",
+   "ca-mau"
+  ],
+  "phu-quoc": [
+   "ca-mau",
+   "phan-thiet",
+   "nha-trang"
+  ],
+  "ca-mau": [
+   "phu-quoc",
+   "phan-thiet",
+   "nha-trang"
+  ]
+ },
+ "best": "day_du",
+ "label_agreement": {
+  "per_station": [
+   {
+    "station": "ha-noi",
+    "name": "Hà Nội",
+    "n_days": 3451,
+    "gauge_rain": 0.3732,
+    "grid_rain_1mm": 0.5627,
+    "agree_1mm": 0.7033,
+    "kappa_1mm": 0.4248,
+    "grid_thr_match": 3.6,
+    "grid_rain_match": 0.3784,
+    "agree_match": 0.7543,
+    "kappa_match": 0.4763
+   },
+   {
+    "station": "hai-phong",
+    "name": "Hải Phòng",
+    "n_days": 5336,
+    "gauge_rain": 0.2905,
+    "grid_rain_1mm": 0.459,
+    "agree_1mm": 0.7247,
+    "kappa_1mm": 0.4298,
+    "grid_thr_match": 3.4,
+    "grid_rain_match": 0.2997,
+    "agree_match": 0.7895,
+    "kappa_match": 0.4942
+   },
+   {
+    "station": "lang-son",
+    "name": "Lạng Sơn",
+    "n_days": 5333,
+    "gauge_rain": 0.2751,
+    "grid_rain_1mm": 0.5228,
+    "agree_1mm": 0.7065,
+    "kappa_1mm": 0.4249,
+    "grid_thr_match": 4.8,
+    "grid_rain_match": 0.2657,
+    "agree_match": 0.8117,
+    "kappa_match": 0.5229
+   },
+   {
+    "station": "cao-bang",
+    "name": "Cao Bằng",
+    "n_days": 4519,
+    "gauge_rain": 0.335,
+    "grid_rain_1mm": 0.6307,
+    "agree_1mm": 0.6623,
+    "kappa_1mm": 0.3782,
+    "grid_thr_match": 5.2,
+    "grid_rain_match": 0.335,
+    "agree_match": 0.7774,
+    "kappa_match": 0.5004
+   },
+   {
+    "station": "son-la",
+    "name": "Sơn La",
+    "n_days": 5348,
+    "gauge_rain": 0.2651,
+    "grid_rain_1mm": 0.462,
+    "agree_1mm": 0.7373,
+    "kappa_1mm": 0.4551,
+    "grid_thr_match": 3.8,
+    "grid_rain_match": 0.282,
+    "agree_match": 0.8014,
+    "kappa_match": 0.5005
+   },
+   {
+    "station": "thanh-hoa",
+    "name": "Thanh Hóa",
+    "n_days": 5341,
+    "gauge_rain": 0.2578,
+    "grid_rain_1mm": 0.4168,
+    "agree_1mm": 0.7575,
+    "kappa_1mm": 0.4725,
+    "grid_thr_match": 3.4258,
+    "grid_rain_match": 0.2632,
+    "agree_match": 0.8186,
+    "kappa_match": 0.5292
+   },
+   {
+    "station": "vinh",
+    "name": "Vinh",
+    "n_days": 4445,
+    "gauge_rain": 0.3586,
+    "grid_rain_1mm": 0.4679,
+    "agree_1mm": 0.7332,
+    "kappa_1mm": 0.4565,
+    "grid_thr_match": 2.0,
+    "grid_rain_match": 0.375,
+    "agree_match": 0.7555,
+    "kappa_match": 0.4737
+   },
+   {
+    "station": "dong-hoi",
+    "name": "Đồng Hới",
+    "n_days": 5338,
+    "gauge_rain": 0.2874,
+    "grid_rain_1mm": 0.5493,
+    "agree_1mm": 0.6834,
+    "kappa_1mm": 0.3923,
+    "grid_thr_match": 4.7,
+    "grid_rain_match": 0.2911,
+    "agree_match": 0.8048,
+    "kappa_match": 0.5253
+   },
+   {
+    "station": "da-nang",
+    "name": "Đà Nẵng",
+    "n_days": 4570,
+    "gauge_rain": 0.3414,
+    "grid_rain_1mm": 0.6274,
+    "agree_1mm": 0.6681,
+    "kappa_1mm": 0.3857,
+    "grid_thr_match": 4.6,
+    "grid_rain_match": 0.3365,
+    "agree_match": 0.7685,
+    "kappa_match": 0.4834
+   },
+   {
+    "station": "quy-nhon",
+    "name": "Quy Nhơn",
+    "n_days": 4510,
+    "gauge_rain": 0.3503,
+    "grid_rain_1mm": 0.629,
+    "agree_1mm": 0.6672,
+    "kappa_1mm": 0.3821,
+    "grid_thr_match": 4.2,
+    "grid_rain_match": 0.3441,
+    "agree_match": 0.7783,
+    "kappa_match": 0.5109
+   },
+   {
+    "station": "nha-trang",
+    "name": "Nha Trang",
+    "n_days": 4233,
+    "gauge_rain": 0.2958,
+    "grid_rain_1mm": 0.6206,
+    "agree_1mm": 0.6095,
+    "kappa_1mm": 0.289,
+    "grid_thr_match": 7.1,
+    "grid_rain_match": 0.2549,
+    "agree_match": 0.7427,
+    "kappa_match": 0.3567
+   },
+   {
+    "station": "phan-thiet",
+    "name": "Phan Thiết",
+    "n_days": 5323,
+    "gauge_rain": 0.2222,
+    "grid_rain_1mm": 0.5131,
+    "agree_1mm": 0.6754,
+    "kappa_1mm": 0.36,
+    "grid_thr_match": 7.3,
+    "grid_rain_match": 0.2083,
+    "agree_match": 0.799,
+    "kappa_match": 0.4052
+   },
+   {
+    "station": "phu-quoc",
+    "name": "Phú Quốc",
+    "n_days": 3868,
+    "gauge_rain": 0.561,
+    "grid_rain_1mm": 0.8033,
+    "agree_1mm": 0.69,
+    "kappa_1mm": 0.3305,
+    "grid_thr_match": 4.5,
+    "grid_rain_match": 0.5659,
+    "agree_match": 0.7283,
+    "kappa_match": 0.4477
+   },
+   {
+    "station": "ca-mau",
+    "name": "Cà Mau",
+    "n_days": 5324,
+    "gauge_rain": 0.383,
+    "grid_rain_1mm": 0.6873,
+    "agree_1mm": 0.6709,
+    "kappa_1mm": 0.3949,
+    "grid_thr_match": 7.2,
+    "grid_rain_match": 0.3798,
+    "agree_match": 0.7688,
+    "kappa_match": 0.51
+   }
+  ],
+  "pooled": {
+   "n_days": 66939,
+   "gauge_rain": 0.3216,
+   "grid_rain_1mm": 0.5612,
+   "agree_1mm": 0.6936,
+   "kappa_1mm": 0.4128,
+   "grid_rain_match": 0.3206,
+   "agree_match": 0.7813,
+   "kappa_match": 0.4984,
+   "both_rain": 0.2117,
+   "both_dry": 0.5696,
+   "gauge_only": 0.1098,
+   "grid_only": 0.1089
+  },
+  "lag": {
+   "-1": {
+    "corr": 0.3069,
+    "agree": 0.6999,
+    "n": 66939
+   },
+   "0": {
+    "corr": 0.4984,
+    "agree": 0.7813,
+    "n": 66939
+   },
+   "1": {
+    "corr": 0.3893,
+    "agree": 0.7328,
+    "n": 66926
+   }
+  }
+ },
+ "experiments": {
+  "goc": {
+   "n": 14036,
+   "base_rate": 0.3362,
+   "auroc": 0.8104,
+   "brier": 0.1639,
+   "brier_skill": 0.1523,
+   "ece": 0.0109,
+   "log_loss": 0.4911,
+   "accuracy_at_0.5": 0.7518,
+   "auroc_ci": [
+    0.7949,
+    0.8241
+   ],
+   "brier_ci": [
+    0.1544,
+    0.1731
+   ],
+   "brier_skill_ci": [
+    0.1318,
+    0.1723
+   ],
+   "precision_0.5": 0.6516,
+   "recall_0.5": 0.5624,
+   "f1_0.5": 0.6037,
+   "thr_f1_valid": 0.3,
+   "precision_thr": 0.5346,
+   "recall_thr": 0.811,
+   "f1_thr": 0.6444,
+   "accuracy_thr": 0.6991,
+   "label": "23 đặc trưng gốc",
+   "n_features": 23,
+   "params": {
+    "max_depth": 6,
+    "learning_rate": 0.06,
+    "random_state": 0
+   },
+   "calibrator": "platt",
+   "valid_brier": 0.1599
+  },
+  "lang_gieng_vung": {
+   "n": 14036,
+   "base_rate": 0.3362,
+   "auroc": 0.8225,
+   "brier": 0.1593,
+   "brier_skill": 0.1761,
+   "ece": 0.013,
+   "log_loss": 0.4779,
+   "accuracy_at_0.5": 0.7582,
+   "auroc_ci": [
+    0.8079,
+    0.836
+   ],
+   "brier_ci": [
+    0.1497,
+    0.1686
+   ],
+   "brier_skill_ci": [
+    0.1536,
+    0.1977
+   ],
+   "precision_0.5": 0.6811,
+   "recall_0.5": 0.5281,
+   "f1_0.5": 0.5949,
+   "thr_f1_valid": 0.3,
+   "precision_thr": 0.5611,
+   "recall_thr": 0.7957,
+   "f1_thr": 0.6581,
+   "accuracy_thr": 0.7221,
+   "label": "gốc + láng giềng + toàn vùng",
+   "n_features": 31,
+   "params": {
+    "max_depth": 5,
+    "learning_rate": 0.06,
+    "random_state": 0
+   },
+   "calibrator": "none",
+   "valid_brier": 0.158,
+   "d_auroc": 0.0121,
+   "d_auroc_ci": [
+    0.009,
+    0.0149
+   ],
+   "d_brier": -0.0046,
+   "d_brier_ci": [
+    -0.0058,
+    -0.0033
+   ]
+  },
+  "mang_luoi": {
+   "n": 14036,
+   "base_rate": 0.3362,
+   "auroc": 0.8285,
+   "brier": 0.157,
+   "brier_skill": 0.1882,
+   "ece": 0.0159,
+   "log_loss": 0.4715,
+   "accuracy_at_0.5": 0.7607,
+   "auroc_ci": [
+    0.8134,
+    0.8421
+   ],
+   "brier_ci": [
+    0.147,
+    0.1665
+   ],
+   "brier_skill_ci": [
+    0.165,
+    0.2094
+   ],
+   "precision_0.5": 0.6815,
+   "recall_0.5": 0.541,
+   "f1_0.5": 0.6032,
+   "thr_f1_valid": 0.3,
+   "precision_thr": 0.5703,
+   "recall_thr": 0.8004,
+   "f1_thr": 0.666,
+   "accuracy_thr": 0.7301,
+   "label": "gốc + láng giềng + toàn vùng + toàn mạng",
+   "n_features": 59,
+   "params": {
+    "max_depth": 6,
+    "learning_rate": 0.06,
+    "random_state": 0
+   },
+   "calibrator": "none",
+   "valid_brier": 0.1564,
+   "d_auroc": 0.0181,
+   "d_auroc_ci": [
+    0.0142,
+    0.0223
+   ],
+   "d_brier": -0.0069,
+   "d_brier_ci": [
+    -0.0086,
+    -0.0053
+   ]
+  },
+  "tai_tram": {
+   "n": 14036,
+   "base_rate": 0.3362,
+   "auroc": 0.818,
+   "brier": 0.1607,
+   "brier_skill": 0.169,
+   "ece": 0.0074,
+   "log_loss": 0.4828,
+   "accuracy_at_0.5": 0.7583,
+   "auroc_ci": [
+    0.8032,
+    0.8315
+   ],
+   "brier_ci": [
+    0.1511,
+    0.1699
+   ],
+   "brier_skill_ci": [
+    0.1478,
+    0.1895
+   ],
+   "precision_0.5": 0.6712,
+   "recall_0.5": 0.5508,
+   "f1_0.5": 0.6051,
+   "thr_f1_valid": 0.35,
+   "precision_thr": 0.5829,
+   "recall_thr": 0.7514,
+   "f1_thr": 0.6565,
+   "accuracy_thr": 0.7357,
+   "label": "gốc + biến tải thêm tại trạm",
+   "n_features": 32,
+   "params": {
+    "max_depth": 6,
+    "learning_rate": 0.06,
+    "random_state": 0
+   },
+   "calibrator": "platt",
+   "valid_brier": 0.1578,
+   "d_auroc": 0.0077,
+   "d_auroc_ci": [
+    0.0054,
+    0.0102
+   ],
+   "d_brier": -0.0032,
+   "d_brier_ci": [
+    -0.0043,
+    -0.0023
+   ]
+  },
+  "day_du": {
+   "n": 14036,
+   "base_rate": 0.3362,
+   "auroc": 0.8323,
+   "brier": 0.1552,
+   "brier_skill": 0.1973,
+   "ece": 0.0148,
+   "log_loss": 0.4675,
+   "accuracy_at_0.5": 0.7653,
+   "auroc_ci": [
+    0.8178,
+    0.8456
+   ],
+   "brier_ci": [
+    0.1453,
+    0.1646
+   ],
+   "brier_skill_ci": [
+    0.1754,
+    0.2185
+   ],
+   "precision_0.5": 0.6929,
+   "recall_0.5": 0.5423,
+   "f1_0.5": 0.6084,
+   "thr_f1_valid": 0.3,
+   "precision_thr": 0.576,
+   "recall_thr": 0.7968,
+   "f1_thr": 0.6686,
+   "accuracy_thr": 0.7345,
+   "label": "gốc + mọi nhóm mới",
+   "n_features": 72,
+   "params": {
+    "max_depth": 6,
+    "learning_rate": 0.06,
+    "random_state": 0
+   },
+   "calibrator": "none",
+   "valid_brier": 0.1543,
+   "d_auroc": 0.0219,
+   "d_auroc_ci": [
+    0.0181,
+    0.0259
+   ],
+   "d_brier": -0.0087,
+   "d_brier_ci": [
+    -0.0104,
+    -0.0071
+   ]
+  }
+ },
+ "per_station": [
+  {
+   "station": "ha-noi",
+   "name": "Hà Nội",
+   "region": "Bắc",
+   "n": 844,
+   "auroc_goc": 0.7863,
+   "auroc_moi": 0.8122,
+   "acc_goc": 0.7287,
+   "acc_moi": 0.731
+  },
+  {
+   "station": "hai-phong",
+   "name": "Hải Phòng",
+   "region": "Bắc",
+   "n": 1046,
+   "auroc_goc": 0.8039,
+   "auroc_moi": 0.8333,
+   "acc_goc": 0.7409,
+   "acc_moi": 0.7725
+  },
+  {
+   "station": "lang-son",
+   "name": "Lạng Sơn",
+   "region": "Bắc",
+   "n": 1046,
+   "auroc_goc": 0.8317,
+   "auroc_moi": 0.8546,
+   "acc_goc": 0.7801,
+   "acc_moi": 0.8002
+  },
+  {
+   "station": "cao-bang",
+   "name": "Cao Bằng",
+   "region": "Bắc",
+   "n": 847,
+   "auroc_goc": 0.8049,
+   "auroc_moi": 0.824,
+   "acc_goc": 0.7462,
+   "acc_moi": 0.7757
+  },
+  {
+   "station": "son-la",
+   "name": "Sơn La",
+   "region": "Bắc",
+   "n": 1052,
+   "auroc_goc": 0.8468,
+   "auroc_moi": 0.8535,
+   "acc_goc": 0.7956,
+   "acc_moi": 0.8051
+  },
+  {
+   "station": "thanh-hoa",
+   "name": "Thanh Hóa",
+   "region": "Trung",
+   "n": 1049,
+   "auroc_goc": 0.827,
+   "auroc_moi": 0.8576,
+   "acc_goc": 0.796,
+   "acc_moi": 0.8017
+  },
+  {
+   "station": "vinh",
+   "name": "Vinh",
+   "region": "Trung",
+   "n": 1018,
+   "auroc_goc": 0.7494,
+   "auroc_moi": 0.7934,
+   "acc_goc": 0.7112,
+   "acc_moi": 0.722
+  },
+  {
+   "station": "dong-hoi",
+   "name": "Đồng Hới",
+   "region": "Trung",
+   "n": 1043,
+   "auroc_goc": 0.7829,
+   "auroc_moi": 0.825,
+   "acc_goc": 0.7603,
+   "acc_moi": 0.7958
+  },
+  {
+   "station": "da-nang",
+   "name": "Đà Nẵng",
+   "region": "Trung",
+   "n": 1049,
+   "auroc_goc": 0.7672,
+   "auroc_moi": 0.7932,
+   "acc_goc": 0.7426,
+   "acc_moi": 0.755
+  },
+  {
+   "station": "quy-nhon",
+   "name": "Quy Nhơn",
+   "region": "Trung",
+   "n": 1049,
+   "auroc_goc": 0.7618,
+   "auroc_moi": 0.7944,
+   "acc_goc": 0.7083,
+   "acc_moi": 0.7083
+  },
+  {
+   "station": "nha-trang",
+   "name": "Nha Trang",
+   "region": "Trung",
+   "n": 953,
+   "auroc_goc": 0.7799,
+   "auroc_moi": 0.7987,
+   "acc_goc": 0.7576,
+   "acc_moi": 0.7639
+  },
+  {
+   "station": "phan-thiet",
+   "name": "Phan Thiết",
+   "region": "Nam",
+   "n": 1052,
+   "auroc_goc": 0.8524,
+   "auroc_moi": 0.8546,
+   "acc_goc": 0.8165,
+   "acc_moi": 0.8146
+  },
+  {
+   "station": "phu-quoc",
+   "name": "Phú Quốc",
+   "region": "Nam",
+   "n": 932,
+   "auroc_goc": 0.755,
+   "auroc_moi": 0.7778,
+   "acc_goc": 0.6706,
+   "acc_moi": 0.7049
+  },
+  {
+   "station": "ca-mau",
+   "name": "Cà Mau",
+   "region": "Nam",
+   "n": 1056,
+   "auroc_goc": 0.8434,
+   "auroc_moi": 0.8528,
+   "acc_goc": 0.7547,
+   "acc_moi": 0.7509
+  }
+ ],
+ "per_region": [
+  {
+   "region": "Bắc",
+   "n": 4835,
+   "auroc_goc": 0.8166,
+   "auroc_moi": 0.8382
+  },
+  {
+   "region": "Trung",
+   "n": 6161,
+   "auroc_goc": 0.7784,
+   "auroc_moi": 0.8111
+  },
+  {
+   "region": "Nam",
+   "n": 3040,
+   "auroc_goc": 0.8437,
+   "auroc_moi": 0.8517
+  }
+ ],
+ "importance_valid": [
+  {
+   "feature": "rain_mm",
+   "brier_increase": 0.0182
+  },
+  {
+   "feature": "dp_cao-bang",
+   "brier_increase": 0.0062
+  },
+  {
+   "feature": "x_rain_h",
+   "brier_increase": 0.0038
+  },
+  {
+   "feature": "cloud",
+   "brier_increase": 0.0035
+  },
+  {
+   "feature": "lon",
+   "brier_increase": 0.0032
+  },
+  {
+   "feature": "nb_rain_mean",
+   "brier_increase": 0.0023
+  },
+  {
+   "feature": "doy_s",
+   "brier_increase": 0.0023
+  },
+  {
+   "feature": "x_td",
+   "brier_increase": 0.0021
+  },
+  {
+   "feature": "nb_cloud_mean",
+   "brier_increase": 0.0019
+  },
+  {
+   "feature": "x_wv",
+   "brier_increase": 0.0018
+  },
+  {
+   "feature": "region_rain_mean",
+   "brier_increase": 0.0013
+  },
+  {
+   "feature": "up_rain",
+   "brier_increase": 0.0012
+  }
+ ],
+ "confident_labels": {
+  "goc": {
+   "train_rows_all": 48658,
+   "train_rows_conf": 38006,
+   "test_conf_share": 0.7772,
+   "full_test_auroc_trainall": 0.8104,
+   "full_test_auroc_trainconf": 0.8038,
+   "full_test_brier_trainall": 0.1639,
+   "full_test_brier_trainconf": 0.1672,
+   "conf_test_auroc": 0.8916,
+   "conf_test_acc": 0.835,
+   "unconf_test_auroc": 0.4581,
+   "unconf_test_acc": 0.4615
+  },
+  "day_du": {
+   "train_rows_all": 48658,
+   "train_rows_conf": 38006,
+   "test_conf_share": 0.7772,
+   "full_test_auroc_trainall": 0.8323,
+   "full_test_auroc_trainconf": 0.823,
+   "full_test_brier_trainall": 0.1552,
+   "full_test_brier_trainconf": 0.1602,
+   "conf_test_auroc": 0.9142,
+   "conf_test_acc": 0.8516,
+   "unconf_test_auroc": 0.4576,
+   "unconf_test_acc": 0.4643
+  }
+ },
+ "by_amount": {
+  "goc": [
+   {
+    "bin": "0 mm",
+    "n": 8235,
+    "share": 0.5867,
+    "mean_p": 0.2359,
+    "pred_rain_0.5": 0.1287
+   },
+   {
+    "bin": "0.1 đến 0.9 mm",
+    "n": 1082,
+    "share": 0.0771,
+    "mean_p": 0.3853,
+    "pred_rain_0.5": 0.3318
+   },
+   {
+    "bin": "1 đến 2.9 mm",
+    "n": 1184,
+    "share": 0.0844,
+    "mean_p": 0.4463,
+    "pred_rain_0.5": 0.4181
+   },
+   {
+    "bin": "3 đến 9.9 mm",
+    "n": 1499,
+    "share": 0.1068,
+    "mean_p": 0.4923,
+    "pred_rain_0.5": 0.509
+   },
+   {
+    "bin": "10 đến 49.9 mm",
+    "n": 1657,
+    "share": 0.1181,
+    "mean_p": 0.5685,
+    "pred_rain_0.5": 0.6542
+   },
+   {
+    "bin": "từ 50 mm",
+    "n": 379,
+    "share": 0.027,
+    "mean_p": 0.6784,
+    "pred_rain_0.5": 0.8232
+   }
+  ],
+  "day_du": [
+   {
+    "bin": "0 mm",
+    "n": 8235,
+    "share": 0.5867,
+    "mean_p": 0.2055,
+    "pred_rain_0.5": 0.1015
+   },
+   {
+    "bin": "0.1 đến 0.9 mm",
+    "n": 1082,
+    "share": 0.0771,
+    "mean_p": 0.3638,
+    "pred_rain_0.5": 0.2754
+   },
+   {
+    "bin": "1 đến 2.9 mm",
+    "n": 1184,
+    "share": 0.0844,
+    "mean_p": 0.4352,
+    "pred_rain_0.5": 0.3944
+   },
+   {
+    "bin": "3 đến 9.9 mm",
+    "n": 1499,
+    "share": 0.1068,
+    "mean_p": 0.4848,
+    "pred_rain_0.5": 0.4817
+   },
+   {
+    "bin": "10 đến 49.9 mm",
+    "n": 1657,
+    "share": 0.1181,
+    "mean_p": 0.5718,
+    "pred_rain_0.5": 0.6355
+   },
+   {
+    "bin": "từ 50 mm",
+    "n": 379,
+    "share": 0.027,
+    "mean_p": 0.6927,
+    "pred_rain_0.5": 0.8364
+   }
+  ]
+ },
+ "lr_check": {
+  "goc": {
+   "C": 0.01,
+   "auroc": 0.7835,
+   "brier": 0.1734
+  },
+  "day_du": {
+   "C": 3.0,
+   "auroc": 0.8106,
+   "brier": 0.164
+  }
+ },
+ "by_year": [
+  {
+   "year": 2022,
+   "n": 4662,
+   "auroc_goc": 0.8111,
+   "auroc_moi": 0.8322
+  },
+  {
+   "year": 2023,
+   "n": 4266,
+   "auroc_goc": 0.7987,
+   "auroc_moi": 0.8217
+  },
+  {
+   "year": 2024,
+   "n": 4348,
+   "auroc_goc": 0.8299,
+   "auroc_moi": 0.849
+  },
+  {
+   "year": 2025,
+   "n": 760,
+   "auroc_goc": 0.7625,
+   "auroc_moi": 0.7962
+  }
+ ],
+ "seconds": 84.3744
+}

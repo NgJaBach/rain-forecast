@@ -1,0 +1,219 @@
+{
+ "per_station": [
+  {
+   "station": "ha-noi",
+   "name": "Hà Nội",
+   "n": 3451,
+   "source": {
+    "S": 3451
+   },
+   "quality_flagged": 1,
+   "quality_flags": {
+    "O": 1
+   },
+   "measurement_flags": {
+    "B": 9
+   },
+   "match_label": 3451
+  },
+  {
+   "station": "hai-phong",
+   "name": "Hải Phòng",
+   "n": 5336,
+   "source": {
+    "S": 5336
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 1
+   },
+   "match_label": 5336
+  },
+  {
+   "station": "lang-son",
+   "name": "Lạng Sơn",
+   "n": 5333,
+   "source": {
+    "S": 5333
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {},
+   "match_label": 5333
+  },
+  {
+   "station": "cao-bang",
+   "name": "Cao Bằng",
+   "n": 4519,
+   "source": {
+    "S": 4519
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 12
+   },
+   "match_label": 4519
+  },
+  {
+   "station": "son-la",
+   "name": "Sơn La",
+   "n": 5348,
+   "source": {
+    "S": 5348
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 3
+   },
+   "match_label": 5348
+  },
+  {
+   "station": "thanh-hoa",
+   "name": "Thanh Hóa",
+   "n": 5341,
+   "source": {
+    "S": 5341
+   },
+   "quality_flagged": 1,
+   "quality_flags": {
+    "O": 1
+   },
+   "measurement_flags": {
+    "B": 2
+   },
+   "match_label": 5341
+  },
+  {
+   "station": "vinh",
+   "name": "Vinh",
+   "n": 4445,
+   "source": {
+    "S": 4445
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 8
+   },
+   "match_label": 4445
+  },
+  {
+   "station": "dong-hoi",
+   "name": "Đồng Hới",
+   "n": 5338,
+   "source": {
+    "S": 5338
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {},
+   "match_label": 5338
+  },
+  {
+   "station": "da-nang",
+   "name": "Đà Nẵng",
+   "n": 4570,
+   "source": {
+    "S": 4570
+   },
+   "quality_flagged": 1,
+   "quality_flags": {
+    "O": 1
+   },
+   "measurement_flags": {
+    "B": 8
+   },
+   "match_label": 4570
+  },
+  {
+   "station": "quy-nhon",
+   "name": "Quy Nhơn",
+   "n": 4510,
+   "source": {
+    "S": 4510
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 17
+   },
+   "match_label": 4510
+  },
+  {
+   "station": "nha-trang",
+   "name": "Nha Trang",
+   "n": 4233,
+   "source": {
+    "S": 4233
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 6
+   },
+   "match_label": 4233
+  },
+  {
+   "station": "phan-thiet",
+   "name": "Phan Thiết",
+   "n": 5323,
+   "source": {
+    "S": 5323
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {},
+   "match_label": 5323
+  },
+  {
+   "station": "phu-quoc",
+   "name": "Phú Quốc",
+   "n": 3868,
+   "source": {
+    "S": 3868
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {
+    "B": 8
+   },
+   "match_label": 3868
+  },
+  {
+   "station": "ca-mau",
+   "name": "Cà Mau",
+   "n": 5324,
+   "source": {
+    "S": 5324
+   },
+   "quality_flagged": 0,
+   "quality_flags": {},
+   "measurement_flags": {},
+   "match_label": 5324
+  }
+ ],
+ "source_names": {
+  "S": "Global Summary of the Day (từ bản tin synop trao đổi qua GTS)",
+  "Q": "Bản tin CLIMAT",
+  "I": "Bản tin quốc tế (Climate Data Unit)",
+  "0": "Bản ghi NCDC",
+  "K": "Dữ liệu số hóa",
+  "a": "Bản tin quốc gia"
+ },
+ "total": {
+  "n": 66939,
+  "source": {
+   "S": 66939
+  },
+  "quality_flags": {
+   "O": 3
+  },
+  "measurement_flags": {
+   "B": 74
+  },
+  "match_label": 66939
+ }
+}

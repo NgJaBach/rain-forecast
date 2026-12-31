@@ -38,11 +38,12 @@ Gradient Boosting performs best. On the test set it reaches an AUROC of 0.810, a
 |---|---|
 | `raincast/` | The package: data loading, features, time split, models, calibration, evaluation, live data and the FastAPI server |
 | `raincast/static/` | The web page, a single HTML file with no external libraries |
-| `data/` | Station list, daily records for the 14 stations from 2010, raw API responses in `data/raw/`, and the sources and terms in `NGUON-DU-LIEU.md` |
+| `data/` | Station list, daily records for the 14 stations from 2010, raw API responses in `data/raw/`, and the sources and terms in `NGUON-DU-LIEU.md`. The `them_*`, `do_cao.json`, `raw_them/` and `raw_ghcn_co/` files belong to `thi_nghiem/` |
 | `results/` | Evaluation outputs: metrics per model, the chosen models, per-station backtests |
 | `tests/` | The pytest suite and a browser check of the web page |
 | `fetch_data.py`, `train_bundle.py` | Download or rebuild the data, and train the model bundle served by the web page |
 | `kiem_tra_bo_sung.py`, `kiem_tra_lech_gio.py`, `pilot_so_bo.py` | Supplementary checks and the first quick exploration |
+| `thi_nghiem/` | Follow-up experiments on label reliability and spatial features, results in `results/thi_nghiem/` (see its README) |
 
 ## Reproducing the results
 
